@@ -388,7 +388,7 @@ export default function StudentsPage() {
             <Link href={`/students/${encodeURIComponent(student.id)}`} className="min-w-0 flex-1">
               <span className="block truncate font-semibold text-gray-800 hover:text-primary">{studentName(student)}</span><span className="mt-1 block truncate text-xs text-gray-500">{student.nickname_th ? `${t('ชื่อเล่น')} ${student.nickname_th} · ` : ''}{student.student_id || t('ไม่มีรหัส')} · {student.grade ?? '-'} / {student.room ?? '-'}</span>
             </Link>
-            <span className="shrink-0 text-right"><span className="block text-lg font-bold text-primary">{caseCounts.get(student.id) ?? 0}</span><span className="text-[11px] text-gray-400">{t('เคส')}</span></span>
+            <span className="shrink-0 text-right"><span className="block text-lg font-bold text-primary">{caseCounts.get(student.id) ?? 0}</span><span className="text-[length:var(--app-text-11)] text-gray-400">{t('เคส')}</span></span>
           </div>
           {user.role === 'admin' && <div className="mt-3 grid grid-cols-2 gap-2">
             <button disabled={saving} onClick={() => void editStudent(student)} className="flex items-center justify-center gap-2 rounded-lg border border-primary/30 py-2 text-xs font-medium text-primary hover:bg-primary-light disabled:opacity-60"><Pencil size={14} />{t('แก้ไขข้อมูล')}</button>
@@ -402,10 +402,10 @@ export default function StudentsPage() {
       <form onSubmit={saveStudent} className="my-auto max-h-[calc(100vh-2rem)] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
         <header className="border-b border-gray-200 pb-5 text-center">
           <Image
-            src="/cmu-itpc-logo.png"
-            alt="CMU-ITPC"
-            width={129}
-            height={135}
+            src="/cmuds-itpc-school-logo.png"
+            alt="ตราสัญลักษณ์โรงเรียนสาธิตมหาวิทยาลัยเชียงใหม่"
+            width={768}
+            height={768}
             className="mx-auto h-16 w-16 object-contain"
             priority
           />

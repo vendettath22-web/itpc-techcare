@@ -85,10 +85,10 @@ export default function CaseServiceForm({
     <form onSubmit={submit} className="mt-4 space-y-5 rounded-2xl border border-primary/20 bg-white p-4 sm:p-6">
       <header className="border-b border-gray-200 pb-5 text-center">
         <Image
-          src="/cmu-itpc-logo.png"
-          alt="CMU-ITPC"
-          width={129}
-          height={135}
+          src="/cmuds-itpc-school-logo.png"
+          alt="ตราสัญลักษณ์โรงเรียนสาธิตมหาวิทยาลัยเชียงใหม่"
+          width={768}
+          height={768}
           className="mx-auto h-16 w-16 object-contain"
         />
         <p className="mt-3 text-sm text-gray-700">{t('ฝ่ายส่งเสริมพัฒนาการและกิจการนักเรียน')}</p>

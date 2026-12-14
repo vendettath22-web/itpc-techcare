@@ -105,14 +105,10 @@ function drawWrappedText(
   firstLineX?: number,
 ): void {
   if (!text?.trim()) return;
-  let size = initialSize;
+  const size = initialSize;
   const firstLineMaxWidth = firstLineX !== undefined ? Math.max(40, x + maxWidth - firstLineX) : undefined;
   let lines = wrapText(text.trim(), font, size, maxWidth, firstLineMaxWidth);
   const maxLines = Math.max(1, Math.floor(maxHeight / requestedLineHeight));
-  while (lines.length > maxLines && size > 7) {
-    size -= 0.5;
-    lines = wrapText(text.trim(), font, size, maxWidth, firstLineMaxWidth);
-  }
   if (lines.length > maxLines) {
     lines = lines.slice(0, maxLines);
     let lastLine = lines[maxLines - 1];
@@ -228,6 +224,7 @@ function isJpgBytes(bytes: Uint8Array): boolean {
 export async function createStudentRecordPdfBlob(
   templateBytes: Uint8Array,
   fontBytes: Uint8Array,
+  logoBytes: Uint8Array,
   formData: StudentIntakeFormData,
   student: StudentRecordPdfStudent,
 ): Promise<Blob> {
@@ -242,6 +239,7 @@ export async function createStudentRecordPdfBlob(
 
   pdfDoc.registerFontkit(fontkitModule.default);
   const font = await pdfDoc.embedFont(fontBytes);
+  const logo = await pdfDoc.embedPng(logoBytes);
   const [page1, page2, page3] = pdfDoc.getPages();
   const textColor = rgb(0.08, 0.08, 0.08);
 
@@ -429,6 +427,17 @@ export async function createStudentRecordPdfBlob(
 
   drawField(page3, font, stringValue(formData, 'recordedBy'), 108, 418.6, 108, 18, textColor);
   drawField(page3, font, displayDate(stringValue(formData, 'recordedAt')), 241, 418.6, 120, 18, textColor);
+
+  const logoSize = logo.scaleToFit(48, 48);
+  const footerLogo = {
+    x: page1.getWidth() - logoSize.width - 14,
+    y: 14,
+    width: logoSize.width,
+    height: logoSize.height,
+  };
+  for (const page of [page1, page2, page3]) {
+    page.drawImage(logo, footerLogo);
+  }
 
   const savedBytes = await pdfDoc.save();
   return new Blob([new Uint8Array(savedBytes)], { type: 'application/pdf' });

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import {
   CASE_SERVICE_FORM_SECTIONS,
   CASE_SERVICE_FORM_TITLES,
@@ -114,6 +115,14 @@ export default function CaseServicePrintTemplate({
           <tr>
             <td>
               <header className="case-service-print-header">
+                <Image
+                  src="/cmuds-itpc-school-logo.png"
+                  alt="ตราสัญลักษณ์โรงเรียนสาธิตมหาวิทยาลัยเชียงใหม่"
+                  width={768}
+                  height={768}
+                  priority
+                  className="case-service-print-logo"
+                />
                 <strong className="case-service-print-code">CMUDS-ITPC</strong>
                 <p>{t('ฝ่ายส่งเสริมพัฒนาการและกิจการนักเรียน')}</p>
                 <p>{t('โรงเรียนสาธิตมหาวิทยาลัยเชียงใหม่ ระดับอนุบาลและประถมศึกษา')}</p>

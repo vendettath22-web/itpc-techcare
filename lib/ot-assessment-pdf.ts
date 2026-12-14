@@ -256,8 +256,9 @@ function drawField(
   maxHeight: number,
   color: PdfColor,
   lineHeight = LINE_HEIGHT,
+  firstLineX?: number,
 ): void {
-  drawWrappedText(page, font, text, x, y, maxWidth, maxHeight, color, FONT_SIZE, lineHeight);
+  drawWrappedText(page, font, text, x, y, maxWidth, maxHeight, color, FONT_SIZE, lineHeight, firstLineX);
 }
 
 const OT_ASSESSMENT_FIELDS = CASE_SERVICE_FORM_SECTIONS.ot_assessment.flatMap(
@@ -396,16 +397,15 @@ export async function createOtAssessmentPdfBlob(
   );
 
   // รายละเอียด Standardized Test
-  drawWrappedText(
+  drawField(
     page1,
     font,
     stringValue(formData, 'assessmentToolsDetails'),
     72,
-    435.94,
+    436.94,
     465.06,
     18,
     textColor,
-    FONT_SIZE,
     18,
     171,
   );
@@ -452,7 +452,7 @@ export async function createOtAssessmentPdfBlob(
     font,
     stringValue(formData, 'assessmentDetails'),
     72,
-    142.1,
+    144.1,
     465.06,
     39.48,
     textColor,
@@ -471,7 +471,7 @@ export async function createOtAssessmentPdfBlob(
     font,
     stringValue(formData, 'otProblems'),
     72,
-    630.94,
+    632.94,
     465.06,
     82.4,
     textColor,
@@ -485,7 +485,7 @@ export async function createOtAssessmentPdfBlob(
     font,
     stringValue(formData, 'shortTermGoals'),
     72,
-    491.98,
+    492.98,
     465.06,
     59.22,
     textColor,
@@ -499,7 +499,7 @@ export async function createOtAssessmentPdfBlob(
     font,
     stringValue(formData, 'longTermGoals'),
     72,
-    396.82,
+    398.82,
     465.06,
     59.25,
     textColor,

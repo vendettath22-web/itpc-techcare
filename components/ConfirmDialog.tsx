@@ -59,16 +59,16 @@ export function useConfirmDialog(): {
         aria-describedby={pending.description ? 'confirm-dialog-description' : undefined}
         className="w-full max-w-sm rounded-2xl border border-white/80 bg-white p-5 shadow-[0_24px_80px_rgba(29,18,38,0.2)]"
       >
-        <div className={`mb-4 grid h-11 w-11 place-items-center rounded-xl ${
+        <div className={`mx-auto mb-4 grid h-11 w-11 place-items-center rounded-xl ${
           pending.tone === 'danger' ? 'bg-red-50 text-red-600' : 'bg-[#f3edf7] text-primary'
         }`}>
           {pending.tone === 'danger' ? <AlertTriangle size={21} /> : <Check size={21} />}
         </div>
-        <h2 id="confirm-dialog-title" className="text-base font-semibold text-gray-900">{t(pending.title)}</h2>
+        <h2 id="confirm-dialog-title" className="text-center text-base font-semibold text-gray-900">{t(pending.title)}</h2>
         {pending.description && (
-          <p id="confirm-dialog-description" className="mt-2 text-sm leading-6 text-gray-500">{t(pending.description)}</p>
+          <p id="confirm-dialog-description" className="mt-2 text-center text-sm leading-6 text-gray-500">{t(pending.description)}</p>
         )}
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex justify-center gap-2">
           <button
             type="button"
             autoFocus

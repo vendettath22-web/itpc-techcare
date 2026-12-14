@@ -126,7 +126,7 @@ export default function Home() {
       const workbook = XLSX.utils.book_new();
       const createdAt = format(new Date(), 'dd/MM/yyyy HH:mm');
       const summary = XLSX.utils.aoa_to_sheet([
-        [t('ปฏิทินเคส ITPC Takecare')],
+        [t('ปฏิทินเคส ITPC Care')],
         [t('เดือนที่แสดง'), new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en-US', { month: 'long', year: 'numeric' }).format(month)],
         [t('ผู้ส่งออก'), user?.name ?? '-'],
         [t('ขอบเขตข้อมูล'), t(showAll && user?.role === 'admin' ? 'เคสทั้งหมดที่มีสิทธิ์เข้าถึง' : 'เคสที่ผู้ดูแลรับผิดชอบ')],
@@ -240,7 +240,7 @@ export default function Home() {
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-7 rounded-t-xl border-y border-[#eee8f1] bg-[#faf8fc] py-3 text-center text-[11px] font-bold text-gray-500 sm:text-sm">
+          <div className="grid grid-cols-7 rounded-t-xl border-y border-[#eee8f1] bg-[#faf8fc] py-3 text-center text-[length:var(--app-text-11)] font-bold text-gray-500 sm:text-sm">
             {(language === 'th' ? ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']).map((day) => <div key={day}>{day}</div>)}
           </div>
           {error && <p role="alert" className="my-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error} <button onClick={() => { setLoading(true); void loadCases(); }} className="ml-2 underline">{t('ลองอีกครั้ง')}</button></p>}
@@ -254,12 +254,12 @@ export default function Home() {
                 <div className="pointer-events-none relative z-10 mt-1.5 space-y-1">
                   {daysCases.slice(0, 3).map((item) => {
                     const creatorName = caseCreatorName(item, t('ไม่ระบุชื่อ'));
-                    return <button key={item.id} onClick={() => setSelectedCase(item)} title={`${caseDisplayName(item)} · ${appointmentStatusName(item.appointment_status)} · ${t('ผู้สร้าง')}: ${creatorName} - ${(item.students ?? []).map((student) => student.first_name_th).join(', ')}`} style={{ backgroundColor: creatorColors.get(item.created_by) ?? '#e5e7eb', color: '#2b2132' }} className="pointer-events-auto block w-full truncate rounded-md px-1.5 py-1 text-left text-[10px] leading-tight sm:text-xs">
+                    return <button key={item.id} onClick={() => setSelectedCase(item)} title={`${caseDisplayName(item)} · ${appointmentStatusName(item.appointment_status)} · ${t('ผู้สร้าง')}: ${creatorName} - ${(item.students ?? []).map((student) => student.first_name_th).join(', ')}`} style={{ backgroundColor: creatorColors.get(item.created_by) ?? '#e5e7eb', color: '#2b2132' }} className="pointer-events-auto block w-full truncate rounded-md px-1.5 py-1 text-left text-[length:var(--app-text-10)] leading-tight sm:text-xs">
                       <span aria-hidden="true" className="mr-1 inline-block h-1.5 w-1.5 rounded-full ring-1 ring-white" style={{ backgroundColor: appointmentStatusIndicatorColors[item.appointment_status] }} />
                       {format(new Date(item.scheduled_at), 'HH:mm')} {caseServiceTypeName(item.service_type)}
                     </button>;
                   })}
-                  {daysCases.length > 3 && <p className="pl-1 text-[10px] text-gray-500">{language === 'th' ? `อีก ${daysCases.length - 3} เคส` : `${daysCases.length - 3} more`}</p>}
+                  {daysCases.length > 3 && <p className="pl-1 text-[length:var(--app-text-10)] text-gray-500">{language === 'th' ? `อีก ${daysCases.length - 3} เคส` : `${daysCases.length - 3} more`}</p>}
                 </div>
               </div>;
             })}

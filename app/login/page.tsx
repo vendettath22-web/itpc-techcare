@@ -74,15 +74,19 @@ export default function LoginPage() {
         <div className="mb-3 flex justify-end">
           <button type="button" onClick={() => setLanguage(language === 'th' ? 'en' : 'th')} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600">{language === 'th' ? 'EN' : 'ไทย'}</button>
         </div>
-        <div className="mx-auto w-full max-w-[270px]">
+        <div className="mx-auto w-full max-w-[160px]">
           <Image
-            src="/itpc-takecare-logo-v2.png"
-            alt="ITPC Takecare ระบบช่วยเหลือดูแลนักเรียน"
-            width={824}
-            height={311}
+            src="/cmuds-itpc-school-logo.png"
+            alt="ตราสัญลักษณ์โรงเรียนสาธิตมหาวิทยาลัยเชียงใหม่"
+            width={768}
+            height={768}
             priority
-            className="h-auto w-full"
+            className="h-auto w-full rounded-full"
           />
+        </div>
+        <div className="mt-3 text-center">
+          <p className="text-lg font-bold text-[#432753]">ITPC Care : ระบบช่วยเหลือดูแลนักเรียน</p>
+          <p className="mt-1 text-xs leading-5 text-gray-500">ระบบดูแลและติดตามนักเรียนที่มีความต้องการพิเศษ ฝ่ายส่งเสริมพัฒนาการฯ</p>
         </div>
         <div className="mt-8 text-center">
           <p className="text-base font-medium text-primary">{t('ยินดีต้อนรับ')}</p>

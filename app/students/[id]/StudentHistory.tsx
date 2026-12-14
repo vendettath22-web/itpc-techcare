@@ -105,19 +105,23 @@ export default function StudentHistory({ id }: { id: string }) {
     setExporting(true);
     setError('');
     try {
-      const [templateResponse, fontResponse] = await Promise.all([
+      const [templateResponse, fontResponse, logoResponse] = await Promise.all([
         fetch('/case-service-templates/00แบบบันทึกข้อมูลนักเรียน.pdf'),
-        fetch('/fonts/Sarabun-Regular.ttf'),
+        fetch('/fonts/Sarabun-ExtraLight.ttf'),
+        fetch('/cmuds-itpc-school-logo.png'),
       ]);
       if (!templateResponse.ok) throw new Error(`โหลดแบบฟอร์มต้นฉบับไม่สำเร็จ (${templateResponse.status})`);
       if (!fontResponse.ok) throw new Error(`โหลดฟอนต์ภาษาไทยไม่สำเร็จ (${fontResponse.status})`);
-      const [templateBytes, fontBytes] = await Promise.all([
+      if (!logoResponse.ok) throw new Error(`โหลดโลโก้ระบบไม่สำเร็จ (${logoResponse.status})`);
+      const [templateBytes, fontBytes, logoBytes] = await Promise.all([
         templateResponse.arrayBuffer().then((bytes) => new Uint8Array(bytes)),
         fontResponse.arrayBuffer().then((bytes) => new Uint8Array(bytes)),
+        logoResponse.arrayBuffer().then((bytes) => new Uint8Array(bytes)),
       ]);
       const blob = await createStudentRecordPdfBlob(
         templateBytes,
         fontBytes,
+        logoBytes,
         studentIntake ?? {},
         {
           name: studentName(student),

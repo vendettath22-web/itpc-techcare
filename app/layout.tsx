@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ITPC Takecare | ระบบช่วยเหลือดูแลนักเรียน",
-  description: "ระบบดูแลและติดตามเคสช่วยเหลือนักเรียน",
+  title: "ITPC Care : ระบบช่วยเหลือดูแลนักเรียน",
+  description: "ระบบดูแลและติดตามนักเรียนที่มีความต้องการพิเศษ ฝ่ายส่งเสริมพัฒนาการฯ",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

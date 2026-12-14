@@ -19,14 +19,30 @@
 :root {
   --background: #faf8fc;
   --foreground: #211a27;
+  --app-text-scale: 1;
+  --app-text-10: calc(0.625rem * var(--app-text-scale));
+  --app-text-11: calc(0.6875rem * var(--app-text-scale));
+  --text-xs: calc(0.75rem * var(--app-text-scale));
+  --text-sm: calc(0.875rem * var(--app-text-scale));
+  --text-base: calc(1rem * var(--app-text-scale));
+  --text-lg: calc(1.125rem * var(--app-text-scale));
+  --text-xl: calc(1.25rem * var(--app-text-scale));
+  --text-2xl: calc(1.5rem * var(--app-text-scale));
+  --text-3xl: calc(1.875rem * var(--app-text-scale));
+  --text-4xl: calc(2.25rem * var(--app-text-scale));
+  --text-5xl: calc(3rem * var(--app-text-scale));
+  --text-6xl: calc(3.75rem * var(--app-text-scale));
+  --text-7xl: calc(4.5rem * var(--app-text-scale));
+  --text-8xl: calc(6rem * var(--app-text-scale));
+  --text-9xl: calc(8rem * var(--app-text-scale));
   color-scheme: light;
-  zoom: 0.8;
+  zoom: 0.9;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: "Sarabun", Arial, sans-serif;
   --font-mono: var(--font-geist-mono);
   --color-primary: #70418a;
   --color-primary-hover: #5d3475;
@@ -43,7 +59,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Sarabun", Arial, sans-serif;
 }
 
 input,
@@ -137,10 +153,19 @@ select option {
 
   .case-service-print-header {
     position: relative;
-    padding: 0 0 3mm;
+    padding: 0 22mm 3mm;
     border-bottom: 0.3mm solid #555555;
     margin-bottom: 4mm;
     text-align: center;
+  }
+
+  .case-service-print-logo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 19mm;
+    height: 19mm;
+    object-fit: contain;
   }
 
   .case-service-print-header p {
