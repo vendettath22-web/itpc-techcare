@@ -204,16 +204,16 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5 lg:py-9">
         <div className="mb-5 flex flex-wrap items-center justify-center gap-1.5 sm:mb-6 sm:gap-2 lg:mb-9">
           <h1 className="sr-only">{t('ปฏิทินเคส')}</h1>
-            <button type="button" onClick={() => setShowForm(true)} className="inline-flex items-center gap-1.5 rounded-full bg-[#e2f0d9] px-3 py-1.5 text-xs font-semibold text-[#426844] transition hover:bg-[#d6e9ca] sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm">
-              <Plus size={17} className="h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-[17px] lg:w-[17px]" />{t('สร้างเคสใหม่')}
+            <button type="button" onClick={() => setShowForm(true)} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e2f0d9] px-4 py-3 text-sm font-semibold text-[#426844] transition hover:bg-[#d6e9ca]">
+              <Plus size={18} className="h-[18px] w-[18px]" />{t('สร้างเคสใหม่')}
             </button>
-            <button type="button" onClick={() => router.push('/students')} className="inline-flex items-center gap-1.5 rounded-full bg-[#f0eff0] px-3 py-1.5 text-xs font-semibold text-[#413c45] transition hover:bg-[#e8e6e9] sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm">
-              <UsersRound size={17} className="h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-[17px] lg:w-[17px]" />{t('จัดการนักเรียน')}
+            <button type="button" onClick={() => router.push('/students')} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#f0eff0] px-4 py-3 text-sm font-semibold text-[#413c45] transition hover:bg-[#e8e6e9]">
+              <UsersRound size={18} className="h-[18px] w-[18px]" />{t('จัดการนักเรียน')}
             </button>
-            <button type="button" onClick={exportCalendarExcel} disabled={loading || exporting} className="inline-flex items-center gap-1.5 rounded-full bg-[#f0eff0] px-3 py-1.5 text-xs font-semibold text-[#413c45] transition hover:bg-[#e8e6e9] disabled:cursor-not-allowed disabled:opacity-50 sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm">
-              <FileSpreadsheet size={16} className="h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-4 lg:w-4" />{exporting ? t('กำลังส่งออก...') : t('ดาวน์โหลด Excel')}
+            <button type="button" onClick={exportCalendarExcel} disabled={loading || exporting} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#f0eff0] px-4 py-3 text-sm font-semibold text-[#413c45] transition hover:bg-[#e8e6e9] disabled:cursor-not-allowed disabled:opacity-50">
+              <FileSpreadsheet size={18} className="h-[18px] w-[18px]" />{exporting ? t('กำลังส่งออก...') : t('ดาวน์โหลด Excel')}
             </button>
-            {user.role === 'admin' && <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ebe7ed] bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-[#faf9fb] sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm">
+            {user.role === 'admin' && <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-[#ebe7ed] bg-white px-4 py-3 text-sm font-medium text-gray-600 transition hover:bg-[#faf9fb]">
               <input type="checkbox" checked={showAll} onChange={(event) => setShowAll(event.target.checked)} className="h-4 w-4 accent-primary" />
               {t('แสดงเคสทั้งหมด')}
             </label>}
