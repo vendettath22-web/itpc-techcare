@@ -180,14 +180,14 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#faf9fb] transition-[padding] duration-300 ease-in-out lg:pl-[var(--sidebar-width,18rem)]">
+    <main className="min-h-screen bg-[#f7f6f8] transition-[padding] duration-300 ease-in-out lg:pl-[var(--sidebar-width,18rem)]">
       {dialog}
       <Navbar />
       <section className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-10">
-        <div className="mb-6">
-          <p className="text-sm font-medium text-primary">{t('ตั้งค่าระบบ')}</p>
-          <h1 className="mt-1 text-2xl font-bold text-gray-800 sm:text-3xl">{t('จัดการบัญชีผู้ดูแล')}</h1>
-          <p className="mt-2 text-sm text-gray-500">{t('ผู้ดูแลระบบเพิ่ม แก้ไขบทบาท เปลี่ยน PIN และปิดบัญชีได้')}</p>
+        <div className="mb-8 text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">{t('ตั้งค่าระบบ')}</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#2b2132]">{t('จัดการบัญชีผู้ดูแล')}</h1>
+          <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-gray-500">{t('ผู้ดูแลระบบเพิ่ม แก้ไขบทบาท เปลี่ยน PIN และปิดบัญชีได้')}</p>
         </div>
 
         {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -198,7 +198,7 @@ export default function AdminPage() {
           </p>
         )}
 
-        <form onSubmit={createCaretaker} className="mb-7 rounded-2xl border border-[#eee9ef] bg-white p-5 shadow-sm">
+        <form onSubmit={createCaretaker} className="mb-8 rounded-3xl border border-[#eee9ef] bg-white p-5 shadow-[0_8px_24px_rgba(49,31,59,0.035)] sm:p-6">
           <div className="mb-4 flex items-center gap-2 font-semibold text-gray-800"><UserPlus size={19} className="text-primary" />{t('เพิ่มบัญชี')}</div>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="text-sm text-gray-600">{t('ชื่อผู้ดูแล')}
@@ -227,7 +227,7 @@ export default function AdminPage() {
               {newCaretaker.photoDataUrl && <ImagePreview src={newCaretaker.photoDataUrl} alt="ตัวอย่างรูปโปรไฟล์" width={64} height={64} className="mt-2 h-16 w-16" />}
             </label>
           </div>
-          <button disabled={saving} className="mt-4 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60">{saving ? t('กำลังบันทึก...') : t('เพิ่มบัญชี')}</button>
+          <button disabled={saving} className="mt-4 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60">{saving ? t('กำลังบันทึก...') : t('เพิ่มบัญชี')}</button>
         </form>
 
         <div className="mb-3 flex items-center gap-2"><UsersRound size={18} className="text-primary" /><h2 className="font-bold text-gray-800">{t('บัญชีทั้งหมด')} ({caretakers.length})</h2></div>
@@ -243,7 +243,7 @@ export default function AdminPage() {
                 photoDataUrl: '',
               };
               return (
-                <article key={caretaker.id} className={`rounded-2xl border bg-white p-4 sm:p-5 ${caretaker.deactivated_at ? 'border-gray-200 opacity-70' : 'border-[#eee9ef]'}`}>
+                <article key={caretaker.id} className={`rounded-3xl border bg-white p-4 shadow-[0_4px_16px_rgba(49,31,59,0.025)] sm:p-5 ${caretaker.deactivated_at ? 'border-gray-200 opacity-70' : 'border-[#eee9ef]'}`}>
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
                       {(draft.photoDataUrl || caretaker.profile_photo_url) && <ImagePreview src={draft.photoDataUrl || caretaker.profile_photo_url || ''} alt={`รูปโปรไฟล์ ${caretaker.name}`} width={44} height={44} className="h-11 w-11" />}
@@ -282,8 +282,8 @@ export default function AdminPage() {
                         </label>
                       </div>
                       <div className="mt-3 flex justify-end gap-2">
-                        <button disabled={saving || caretaker.id === user.id} onClick={() => void deactivateCaretaker(caretaker)} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-40">{t('ปิดบัญชี')}</button>
-                        <button disabled={saving} onClick={() => void updateCaretaker(caretaker.id)} className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60">{t('บันทึก')}</button>
+                        <button disabled={saving || caretaker.id === user.id} onClick={() => void deactivateCaretaker(caretaker)} className="rounded-full border border-red-200 px-4 py-2 text-sm text-red-700 transition hover:bg-red-50 disabled:opacity-40">{t('ปิดบัญชี')}</button>
+                        <button disabled={saving} onClick={() => void updateCaretaker(caretaker.id)} className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover disabled:opacity-60">{t('บันทึก')}</button>
                       </div>
                     </>
                   )}
@@ -304,7 +304,7 @@ export default function AdminPage() {
               type="button"
               onClick={() => void loadUsageLogs()}
               disabled={usageLogsLoading}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
             >
               <RefreshCw size={15} className={usageLogsLoading ? 'animate-spin' : ''} />
               {t('รีเฟรช')}
@@ -312,9 +312,9 @@ export default function AdminPage() {
           </div>
           <p className="mb-3 text-sm text-gray-500">{t('แสดงกิจกรรมล่าสุดไม่เกิน 500 รายการ โดยไม่เก็บ PIN เนื้อหาบันทึก หรือลายเซ็น')}</p>
           {usageLogError && <p role="alert" className="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{usageLogError}</p>}
-          <div className="overflow-x-auto rounded-2xl border border-[#eee9ef] bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-3xl border border-[#eee9ef] bg-white shadow-sm">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-[#f7f3f9] text-gray-600">
+              <thead className="bg-[#f6f4f7] text-gray-600">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">{t('วัน-เวลา')}</th>
                   <th scope="col" className="px-4 py-3 font-semibold">{t('ชื่อผู้ใช้')}</th>

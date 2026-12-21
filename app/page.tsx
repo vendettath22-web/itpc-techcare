@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { addDays, addMonths, endOfMonth, format, isSameMonth, parseISO, startOfMonth, startOfWeek } from 'date-fns';
-import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, FileSpreadsheet, Plus, X } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, FileSpreadsheet, Plus, UsersRound, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as XLSX from 'xlsx';
 import Navbar from '@/components/Navbar';
@@ -199,48 +199,60 @@ export default function Home() {
   if (!user) return <div className="grid min-h-screen place-items-center text-gray-500">{t('กำลังตรวจสอบการเข้าสู่ระบบ...')}</div>;
 
   return (
-    <main className="min-h-screen bg-[#faf8fc] transition-[padding] duration-300 ease-in-out lg:pl-[var(--sidebar-width,18rem)]">
+    <main className="min-h-screen bg-[#f7f6f8] transition-[padding] duration-300 ease-in-out lg:pl-[var(--sidebar-width,18rem)]">
       <Navbar />
-      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-9">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">{t('ภาพรวมการดูแลนักเรียน')}</p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#2b2132] sm:text-3xl">{t('ปฏิทินเคส')}</h1>
-            <p className="mt-1.5 text-sm text-gray-500">{t('สวัสดี')}, {user?.name} · {t('ติดตามการนัดหมายและความคืบหน้า')}</p>
-          </div>
-          {user.role === 'admin' && <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#ebe4ef] bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition hover:border-[#d6c3e0]">
-            <input type="checkbox" checked={showAll} onChange={(event) => setShowAll(event.target.checked)} className="h-4 w-4 accent-primary" />
-            {t('แสดงเคสทั้งหมด')}
-          </label>}
+      <section className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5 lg:py-9">
+        <div className="mb-5 flex flex-wrap items-center justify-center gap-1.5 sm:mb-6 sm:gap-2 lg:mb-9">
+          <h1 className="sr-only">{t('ปฏิทินเคส')}</h1>
+            <button type="button" onClick={() => setShowForm(true)} className="inline-flex items-center gap-1.5 rounded-full bg-[#e2f0d9] px-3 py-1.5 text-xs font-semibold text-[#426844] transition hover:bg-[#d6e9ca] sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm">
+              <Plus size={17} className="h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-[17px] lg:w-[17px]" />{t('สร้างเคสใหม่')}
+            </button>
+            <button type="button" onClick={() => router.push('/students')} className="inline-flex items-center gap-1.5 rounded-full bg-[#f0eff0] px-3 py-1.5 text-xs font-semibold text-[#413c45] transition hover:bg-[#e8e6e9] sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm">
+              <UsersRound size={17} className="h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-[17px] lg:w-[17px]" />{t('จัดการนักเรียน')}
+            </button>
+            <button type="button" onClick={exportCalendarExcel} disabled={loading || exporting} className="inline-flex items-center gap-1.5 rounded-full bg-[#f0eff0] px-3 py-1.5 text-xs font-semibold text-[#413c45] transition hover:bg-[#e8e6e9] disabled:cursor-not-allowed disabled:opacity-50 sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm">
+              <FileSpreadsheet size={16} className="h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-4 lg:w-4" />{exporting ? t('กำลังส่งออก...') : t('ดาวน์โหลด Excel')}
+            </button>
+            {user.role === 'admin' && <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ebe7ed] bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-[#faf9fb] sm:px-3.5 sm:py-2 lg:gap-2 lg:px-4 lg:py-2.5 lg:text-sm">
+              <input type="checkbox" checked={showAll} onChange={(event) => setShowAll(event.target.checked)} className="h-4 w-4 accent-primary" />
+              {t('แสดงเคสทั้งหมด')}
+            </label>}
         </div>
-        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { label: t('นัดหมายแล้ว'), value: visibleCases.filter((item) => item.appointment_status === 'scheduled' || item.appointment_status === 'rescheduled').length, icon: Clock3, color: 'bg-[#fff1e8] text-[#b5673d]' },
-            { label: t('มาตามนัด'), value: visibleCases.filter((item) => item.appointment_status === 'attended').length, icon: CheckCircle2, color: 'bg-[#eaf4e8] text-[#4d8053]' },
-            { label: t('ไม่มาตามนัด'), value: visibleCases.filter((item) => item.appointment_status === 'no_show').length, icon: CalendarDays, color: 'bg-[#fff0f0] text-[#b34d4d]' },
-            { label: t('เสร็จสิ้น'), value: visibleCases.filter((item) => item.status === 'done').length, icon: CheckCircle2, color: 'bg-[#f2eaf7] text-primary' },
-          ].map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className="flex items-center gap-3 rounded-2xl border border-[#eee8f1] bg-white px-4 py-3.5 shadow-[0_4px_14px_rgba(49,31,59,0.035)]">
-              <span className={`grid h-10 w-10 place-items-center rounded-xl ${color}`}><Icon size={19} /></span>
-              <span><span className="block text-xs font-medium text-gray-500">{label}</span><span className="mt-0.5 block text-xl font-bold text-[#35223f]">{value}</span></span>
+        <section aria-labelledby="dashboard-summary-title" className="mb-4 sm:mb-5 lg:mb-6">
+          <div className="mb-2 flex flex-wrap items-end justify-between gap-2 sm:mb-3">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400 sm:text-[11px] lg:text-xs">{t('ภาพรวมการดูแลนักเรียน')}</p>
+              <h2 id="dashboard-summary-title" className="mt-0.5 text-base font-bold text-[#35223f] sm:text-lg lg:mt-1 lg:text-xl">{t('สรุปสถานะเคส')}</h2>
             </div>
-          ))}
-        </div>
+            <span className="text-xs text-gray-500 lg:text-sm">{visibleCases.length} {language === 'th' ? 'เคส' : 'cases'}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4 lg:gap-3">
+            {[
+              { label: t('นัดหมายแล้ว'), value: visibleCases.filter((item) => item.appointment_status === 'scheduled' || item.appointment_status === 'rescheduled').length, icon: Clock3, color: 'bg-[#fff1e8] text-[#b5673d]' },
+              { label: t('มาตามนัด'), value: visibleCases.filter((item) => item.appointment_status === 'attended').length, icon: CheckCircle2, color: 'bg-[#eaf4e8] text-[#4d8053]' },
+              { label: t('ไม่มาตามนัด'), value: visibleCases.filter((item) => item.appointment_status === 'no_show').length, icon: CalendarDays, color: 'bg-[#fff0f0] text-[#b34d4d]' },
+              { label: t('เสร็จสิ้น'), value: visibleCases.filter((item) => item.status === 'done').length, icon: CheckCircle2, color: 'bg-[#f2eaf7] text-primary' },
+            ].map(({ label, value, icon: Icon, color }) => (
+              <div key={label} className="flex items-center gap-2 rounded-lg border border-[#eee8f1] bg-white p-2 shadow-[0_4px_14px_rgba(49,31,59,0.035)] sm:gap-2.5 sm:rounded-xl sm:p-2.5 lg:gap-3 lg:rounded-2xl lg:p-3">
+                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md sm:h-8 sm:w-8 lg:h-9 lg:w-9 ${color}`}><Icon size={17} className="h-[15px] w-[15px] sm:h-4 sm:w-4 lg:h-[17px] lg:w-[17px]" /></span>
+                <span className="min-w-0"><span className="block text-[10px] leading-tight font-medium text-gray-500 sm:text-[11px] lg:text-xs">{label}</span><span className="mt-0.5 block text-base leading-tight font-bold text-[#35223f] sm:text-lg lg:text-xl">{value}</span></span>
+              </div>
+            ))}
+          </div>
+        </section>
         <div className="overflow-hidden rounded-3xl border border-[#eee8f1] bg-white p-3 shadow-[0_12px_36px_rgba(49,31,59,0.055)] sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-[#35223f]">{t('ปฏิทินเคส')}</h2>
+              <p className="mt-0.5 text-xs text-gray-500">{t('ติดตามการนัดหมายและความคืบหน้า')}</p>
+            </div>
             <div className="flex items-center gap-2">
               <button aria-label={language === 'th' ? 'เดือนก่อนหน้า' : 'Previous month'} onClick={() => setMonthOverride(format(addMonths(month, -1), 'yyyy-MM'))} className="grid h-10 w-10 place-items-center rounded-xl border border-gray-100 text-gray-600 transition hover:border-[#e2d4e9] hover:bg-[#f8f4fa] hover:text-primary"><ChevronLeft size={19} /></button>
               <h2 className="min-w-36 text-center text-lg font-bold text-[#35223f]">{new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en-US', { month: 'long', year: 'numeric' }).format(month)}</h2>
               <button aria-label={language === 'th' ? 'เดือนถัดไป' : 'Next month'} onClick={() => setMonthOverride(format(addMonths(month, 1), 'yyyy-MM'))} className="grid h-10 w-10 place-items-center rounded-xl border border-gray-100 text-gray-600 transition hover:border-[#e2d4e9] hover:bg-[#f8f4fa] hover:text-primary"><ChevronRight size={19} /></button>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button onClick={() => setMonthOverride(todayKey.slice(0, 7))} className="rounded-xl border border-[#e7dceb] px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary-light">{t('วันนี้')}</button>
-              <button type="button" onClick={exportCalendarExcel} disabled={loading || exporting} className="flex items-center gap-2 rounded-xl bg-[#287b53] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#216746] disabled:cursor-not-allowed disabled:opacity-50">
-                <FileSpreadsheet size={16} />{exporting ? t('กำลังส่งออก...') : t('ดาวน์โหลด Excel')}
-              </button>
-            </div>
           </div>
-          <div className="grid grid-cols-7 rounded-t-xl border-y border-[#eee8f1] bg-[#faf8fc] py-3 text-center text-[length:var(--app-text-11)] font-bold text-gray-500 sm:text-sm">
+          <div className="grid grid-cols-7 rounded-t-xl border-y border-[#eee8f1] bg-[#f7f6f8] py-3 text-center text-[length:var(--app-text-11)] font-bold text-gray-500 sm:text-sm">
             {(language === 'th' ? ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']).map((day) => <div key={day}>{day}</div>)}
           </div>
           {error && <p role="alert" className="my-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error} <button onClick={() => { setLoading(true); void loadCases(); }} className="ml-2 underline">{t('ลองอีกครั้ง')}</button></p>}
@@ -248,7 +260,7 @@ export default function Home() {
           <div className="grid grid-cols-7">
             {calendarDays.map((date) => {
               const daysCases = visibleCases.filter((item) => dayKey(new Date(item.scheduled_at)) === dayKey(date));
-              return <div key={dayKey(date)} className={`relative isolate min-h-20 border-b border-r border-[#f0edf2] p-1.5 transition-colors hover:bg-[#fcfaff] sm:min-h-28 sm:p-2 ${!isSameMonth(date, month) ? 'bg-[#faf9fb]' : ''}`}>
+              return <div key={dayKey(date)} className={`relative isolate min-h-20 border-b border-r border-[#f0edf2] p-1.5 transition-colors hover:bg-[#fcfaff] sm:min-h-28 sm:p-2 ${!isSameMonth(date, month) ? 'bg-[#f7f6f8]' : ''}`}>
                 <button type="button" onClick={() => setSelectedDate(date)} aria-label={`${t('แสดงเคสวันที่')} ${format(date, 'dd/MM/yyyy')}`} className="absolute inset-0 z-0 rounded-none bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary" />
                 <span aria-hidden="true" className={`pointer-events-none relative z-10 grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${dayKey(date) === todayKey ? 'bg-primary text-white shadow-sm' : isSameMonth(date, month) ? 'text-gray-700' : 'text-gray-300'}`}>{format(date, 'd')}</span>
                 <div className="pointer-events-none relative z-10 mt-1.5 space-y-1">
@@ -280,9 +292,8 @@ export default function Home() {
           </div>}
         </div>
       </section>
-      <button aria-label={t('สร้างเคสใหม่')} onClick={() => setShowForm(true)} className="fixed bottom-6 right-6 z-30 grid h-14 w-14 place-items-center rounded-2xl bg-primary text-white shadow-[0_10px_26px_rgba(112,65,138,0.35)] transition hover:-translate-y-1 hover:bg-primary-hover sm:bottom-8 sm:right-8"><Plus size={27} /></button>
       {showForm && <CaseFormModal onClose={() => setShowForm(false)} onSaved={() => void loadCases()} />}
-      {selectedDate && <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-3 sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedDate(null); }}>
+      {selectedDate && <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#211a27]/35 p-3 backdrop-blur-[2px] sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedDate(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="calendar-date-cases-title" className="max-h-[85vh] w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-2xl">
           <div className="flex items-start justify-between gap-3 border-b border-gray-100 p-5">
             <div>
@@ -300,7 +311,7 @@ export default function Home() {
                 key={item.id}
                 type="button"
                 onClick={() => { setSelectedDate(null); setSelectedCase(item); }}
-                className="flex w-full items-start justify-between gap-3 rounded-xl border border-gray-100 border-l-4 bg-white p-3 text-left transition hover:bg-[#faf8fc]"
+                className="flex w-full items-start justify-between gap-3 rounded-2xl border border-gray-100 border-l-4 bg-white p-3 text-left transition hover:bg-[#faf8fc]"
                 style={{ borderLeftColor: creatorColors.get(item.created_by) ?? '#9ca3af' }}
               >
                 <span className="min-w-0">

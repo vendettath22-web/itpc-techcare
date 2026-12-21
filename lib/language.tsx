@@ -245,6 +245,7 @@ const english: Record<string, string> = {
   'ทักษะที่ควรฝึกฝนเพิ่มเติม': 'Skills for further practice',
   'แนวทางนำทักษะไปใช้ในห้องเรียนหรือชีวิตประจำวัน': 'Ways to apply skills in class or daily life',
   'ปฏิทินเคส': 'Case Calendar',
+  'สรุปสถานะเคส': 'Case status summary',
   'จัดการนักเรียน': 'Students',
   'ผู้ดูแลระบบ': 'Admin',
   'แก้ไขโปรไฟล์': 'Edit Profile',

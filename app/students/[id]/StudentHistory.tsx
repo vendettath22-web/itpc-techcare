@@ -247,20 +247,20 @@ export default function StudentHistory({ id }: { id: string }) {
 
   if (!user) return <div className="grid min-h-screen place-items-center text-gray-500">{t('กำลังตรวจสอบการเข้าสู่ระบบ...')}</div>;
 
-  return <main className="min-h-screen bg-[#faf9fb] transition-[padding] duration-300 ease-in-out lg:pl-[var(--sidebar-width,18rem)]">
+  return <main className="min-h-screen bg-[#f7f6f8] transition-[padding] duration-300 ease-in-out lg:pl-[var(--sidebar-width,18rem)]">
     <Navbar />
     <section className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-10">
-      <Link href="/students" className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-primary"><ArrowLeft size={17} />{t('กลับไปหน้ารายชื่อนักเรียน')}</Link>
+      <Link href="/students" className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#eee9ef] bg-white px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-[#f4f1f6] hover:text-primary"><ArrowLeft size={17} />{t('กลับไปหน้ารายชื่อนักเรียน')}</Link>
       {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error} <button onClick={() => { setLoading(true); void loadHistory(); }} className="underline">{t('ลองอีกครั้ง')}</button></p>}
       {loading ? <p className="py-16 text-center text-gray-500">{t('กำลังโหลดประวัติ...')}</p> : !student ? <div className="rounded-2xl bg-white p-10 text-center text-gray-500">{t('ไม่มีข้อมูลนักเรียน')}</div> : <>
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-[#eee9ef] bg-white p-5 sm:p-7">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-[#eee9ef] bg-white p-5 shadow-[0_8px_24px_rgba(49,31,59,0.035)] sm:p-7">
           <div className="flex items-center gap-4">
             {student.profile_photo_url && <ImagePreview src={student.profile_photo_url} alt={`รูปนักเรียน ${studentName(student)}`} width={76} height={76} className="h-[76px] w-[76px] rounded-2xl" />}
             <div><p className="text-sm font-medium text-primary">{t('ประวัติรายบุคคล')}</p><h1 className="mt-1 text-2xl font-bold text-gray-800">{studentName(student)}</h1><p className="mt-2 text-sm text-gray-500">{t('รหัส')} {student.student_id || '-'} · {t('ชื่อเล่น')} {student.nickname_th || '-'} · {t('ชั้น')} {student.grade ?? '-'} {t('ห้อง')} {student.room ?? '-'}</p><p className="mt-3 text-sm font-medium text-gray-700">{t('มีประวัติทั้งหมด')} {orderedCases.length} {t('เคส')}</p></div>
           </div>
-          <div className="flex flex-wrap gap-2"><button disabled={exporting} onClick={() => void exportPdf()} className="flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm hover:bg-gray-50 disabled:opacity-60"><FileText size={16} />{exporting ? t('กำลังจัดทำ...') : t('ดูตัวอย่าง PDF')}</button><button disabled={exporting} onClick={() => void exportExcel()} className="flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60"><FileSpreadsheet size={16} />{exporting ? t('กำลังจัดทำ...') : t('ดาวน์โหลด Excel')}</button></div>
+          <div className="flex flex-wrap gap-2"><button disabled={exporting} onClick={() => void exportPdf()} className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm transition hover:bg-gray-50 disabled:opacity-60"><FileText size={16} />{exporting ? t('กำลังจัดทำ...') : t('ดูตัวอย่าง PDF')}</button><button disabled={exporting} onClick={() => void exportExcel()} className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover disabled:opacity-60"><FileSpreadsheet size={16} />{exporting ? t('กำลังจัดทำ...') : t('ดาวน์โหลด Excel')}</button></div>
         </div>
-        {user.role === 'admin' && <section className="mb-6 grid gap-3 rounded-2xl border border-[#eee9ef] bg-white p-4 sm:grid-cols-2">
+        {user.role === 'admin' && <section className="mb-6 grid gap-3 rounded-3xl border border-[#eee9ef] bg-white p-4 sm:grid-cols-2">
           <div>
             <h2 className="text-sm font-semibold text-gray-700">{t('ข้อมูลติดต่อ')}</h2>
             <p className="mt-1 text-sm text-gray-600">{t('เบอร์โทรนักเรียน')}: {student.phone || '-'}</p>
@@ -273,18 +273,18 @@ export default function StudentHistory({ id }: { id: string }) {
           </div>
         </section>}
         <div className="mb-3 flex items-center gap-2"><Download size={17} className="text-primary" /><h2 className="font-bold text-gray-800">{t('ประวัติทุกเคส')}</h2></div>
-        {orderedCases.length ? <div className="space-y-3">{orderedCases.map((item) => <article key={item.id} className="rounded-2xl border border-[#eee9ef] bg-white p-4 sm:p-5">
+        {orderedCases.length ? <div className="space-y-3">{orderedCases.map((item) => <article key={item.id} className="rounded-3xl border border-[#eee9ef] bg-white p-4 shadow-[0_4px_16px_rgba(49,31,59,0.025)] sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold text-gray-800">{t(caseDisplayName(item))}</h3><p className="mt-1 text-sm text-gray-500">{formatThaiDate(item.scheduled_at)}</p></div><span className={`rounded-full px-3 py-1 text-xs font-medium ${item.appointment_status === 'attended' ? 'bg-pastel-mint text-[#38583c]' : item.appointment_status === 'no_show' ? 'bg-[#fde8e8] text-[#8e3636]' : item.appointment_status === 'rescheduled' ? 'bg-[#e8f0fd] text-[#345d94]' : 'bg-pastel-peach text-[#80533b]'}`}>{t(appointmentStatusName(item.appointment_status))}</span></div>
           <p className="mt-2 text-sm text-gray-600">{t('สถานที่นัดหมาย')}: {item.location || '-'}</p><p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-gray-600">{item.details || t('ไม่มีรายละเอียด')}</p><p className="mt-3 text-xs text-gray-400">{t('ผู้ดูแล:')} {item.caretakers?.map((caretaker) => caretaker.name).join(', ') || '-'}</p>
         </article>)}</div> : <div className="rounded-2xl border border-dashed border-gray-300 bg-white py-12 text-center text-sm text-gray-500">{t('ยังไม่มีประวัติเคสสำหรับนักเรียนคนนี้')}</div>}
       </>}
     </section>
     {pdfPreviewUrl && <div className="fixed inset-0 z-[60] flex flex-col bg-black/70 p-3 sm:p-6">
-      <section role="dialog" aria-modal="true" aria-labelledby="student-pdf-preview-title" className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="student-pdf-preview-title" className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 sm:px-6">
           <h2 id="student-pdf-preview-title" className="font-semibold text-gray-800">{t('ตัวอย่างรายงาน PDF')}</h2>
           <div className="flex items-center gap-2">
-            <button type="button" disabled={!pdfPreviewReady} onClick={printPdf} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60"><Download size={16} />{t('พิมพ์ / บันทึก PDF')}</button>
+            <button type="button" disabled={!pdfPreviewReady} onClick={printPdf} className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover disabled:opacity-60"><Download size={16} />{t('พิมพ์ / บันทึก PDF')}</button>
             <button type="button" onClick={() => { setPdfPreviewUrl(''); setPdfPreviewReady(false); }} aria-label={t('ปิด')} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"><X size={19} /></button>
           </div>
         </header>

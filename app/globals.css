@@ -17,7 +17,7 @@
 }
 
 :root {
-  --background: #faf8fc;
+  --background: #f7f6f8;
   --foreground: #211a27;
   --app-text-scale: 1;
   --app-text-10: calc(0.625rem * var(--app-text-scale));

@@ -237,10 +237,10 @@ export default function CaseServiceForm({
             {feedback.message}
           </p>
         )}
-        <button type="button" disabled={saving || exporting} onClick={() => onExport(formData, outcome, outcome === 'next_appointment' ? nextAppointmentAt : undefined)} className="flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60">
+        <button type="button" disabled={saving || exporting} onClick={() => onExport(formData, outcome, outcome === 'next_appointment' ? nextAppointmentAt : undefined)} className="flex items-center gap-2 rounded-full border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-60">
           <FileText size={16} />{exporting ? t('กำลังเตรียมเอกสารพิมพ์...') : t('พิมพ์ / บันทึกเป็น PDF')}
         </button>
-        <button type="submit" disabled={saving} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60">
+        <button type="submit" disabled={saving} className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60">
           <Save size={16} />{saving ? t('กำลังบันทึก...') : t('บันทึกแบบฟอร์มบริการ')}
         </button>
       </div>

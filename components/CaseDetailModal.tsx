@@ -683,19 +683,19 @@ export default function CaseDetailModal({ caseItem, onClose, onUpdated }: Props)
 
   return (
     <>
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#211a27]/35 p-3 backdrop-blur-[2px] sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       {dialog}
       <section role="dialog" aria-modal="true" aria-labelledby="case-detail-title" className="max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-3xl bg-white shadow-2xl">
         <div className="max-h-[92vh] overflow-y-auto p-5 sm:p-7">
         <div className="mb-5 flex items-start justify-between gap-3">
           <div><p className="text-sm font-medium text-primary">{t('รายละเอียดและบันทึกติดตาม')}</p><h2 id="case-detail-title" className="text-xl font-bold">{t(caseDisplayName(caseItem))}</h2></div>
           <div className="flex items-center gap-1">
-            {user?.role === 'admin' && <button type="button" disabled={deletingCase} onClick={() => void deleteCase()} className="flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"><Trash2 size={15} />{deletingCase ? t('กำลังลบ...') : t('ลบเคส')}</button>}
-            {user?.role === 'admin' && <button type="button" onClick={() => setShowCaseEditor(true)} className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"><Pencil size={15} />{t('แก้ไขเคส')}</button>}
+            {user?.role === 'admin' && <button type="button" disabled={deletingCase} onClick={() => void deleteCase()} className="flex items-center gap-2 rounded-full border border-red-200 px-4 py-2 text-sm text-red-700 transition hover:bg-red-50 disabled:opacity-60"><Trash2 size={15} />{deletingCase ? t('กำลังลบ...') : t('ลบเคส')}</button>}
+            {user?.role === 'admin' && <button type="button" onClick={() => setShowCaseEditor(true)} className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50"><Pencil size={15} />{t('แก้ไขเคส')}</button>}
             <button type="button" onClick={onClose} aria-label={t('ปิด')} className="rounded-full p-2 text-gray-500 hover:bg-gray-100"><X size={20} /></button>
           </div>
         </div>
-        <div className="grid gap-3 rounded-2xl bg-[#faf8fb] p-4 sm:grid-cols-2">
+        <div className="grid gap-3 rounded-3xl bg-[#f7f6f8] p-4 sm:grid-cols-2">
           <p><b>{t('สถานะนัดหมาย')}:</b> {t(appointmentStatusName(appointmentStatus))}</p>
           <p><b>{t('นัดหมาย')}:</b> {formatThaiDate(appointmentDate)}</p>
           <p><b>{t('สถานที่นัดหมาย')}:</b> {caseItem.location || '-'}</p>
@@ -706,7 +706,7 @@ export default function CaseDetailModal({ caseItem, onClose, onUpdated }: Props)
           <p className="sm:col-span-2 text-xs text-gray-500">{t('สถานะเคสหมายถึงงานดูแลเสร็จหรือยัง ส่วนสถานะนัดหมายหมายถึงมาตามนัดหรือไม่')}</p>
         </div>
         {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        {(isAssigned || user?.role === 'admin') && <form onSubmit={saveAppointmentOutcome} className="mt-4 rounded-2xl border border-[#eee8f1] bg-white p-4">
+        {(isAssigned || user?.role === 'admin') && <form onSubmit={saveAppointmentOutcome} className="mt-4 rounded-3xl border border-[#eee8f1] bg-white p-4">
           <h3 className="text-sm font-bold text-gray-800">{t('อัปเดตผลการนัดหมาย')}</h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <label className="block text-xs font-semibold text-gray-600">{t('สถานะนัดหมาย')}
@@ -717,7 +717,7 @@ export default function CaseDetailModal({ caseItem, onClose, onUpdated }: Props)
             {appointmentStatus === 'rescheduled' && <label className="block text-xs font-semibold text-gray-600">{t('วันและเวลาใหม่')}
               <input type="datetime-local" required value={rescheduledAt} onChange={(event) => setRescheduledAt(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" />
             </label>}
-            <button type="submit" disabled={savingAppointment} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60">
+            <button type="submit" disabled={savingAppointment} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60">
               {savingAppointment ? t('กำลังบันทึก...') : t('บันทึกสถานะนัดหมาย')}
             </button>
           </div>
@@ -745,13 +745,13 @@ export default function CaseDetailModal({ caseItem, onClose, onUpdated }: Props)
         {appointmentStatus === 'attended' && !caseItem.service_type && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t('เคสนี้ยังไม่ได้ระบุบริการ จึงยังเปิดแบบฟอร์มบริการไม่ได้')}</p>}
         {loading ? <p className="py-8 text-center text-gray-500">{t('กำลังโหลดประวัติ...')}</p> : (
           <>
-            <div className="mt-6 flex items-center justify-between gap-3"><h3 className="font-bold">{t('ประวัติการอัปเดต')}</h3>{isAssigned && !showUpdateForm && <button onClick={() => setShowUpdateForm(true)} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">{t('อัปเดตเคส')}</button>}</div>
-            {showUpdateForm && <form onSubmit={saveUpdate} className="mt-3 space-y-3 rounded-2xl border border-primary/20 p-4">
+            <div className="mt-6 flex items-center justify-between gap-3"><h3 className="font-bold">{t('ประวัติการอัปเดต')}</h3>{isAssigned && !showUpdateForm && <button onClick={() => setShowUpdateForm(true)} className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover">{t('อัปเดตเคส')}</button>}</div>
+            {showUpdateForm && <form onSubmit={saveUpdate} className="mt-3 space-y-3 rounded-3xl border border-primary/20 p-4">
               <label className="block text-sm font-medium">{t('กิจกรรมที่ดำเนินการ')} <span className="text-red-500">*</span><textarea required rows={2} value={activityNote} onChange={(event) => setActivityNote(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 p-3" /></label>
               <label className="block text-sm font-medium">{t('ผลลัพธ์')}<textarea rows={2} value={resultNote} onChange={(event) => setResultNote(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 p-3" /></label>
               <label className="block text-sm font-medium">{t('ขั้นตอนถัดไป')}<textarea rows={2} value={nextStep} onChange={(event) => setNextStep(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 p-3" /></label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={markDone} onChange={(event) => setMarkDone(event.target.checked)} className="accent-primary" />{t('เปลี่ยนสถานะเป็นเสร็จสิ้น')}</label>
-              <div className="flex justify-end gap-2"><button type="button" onClick={() => setShowUpdateForm(false)} className="rounded-lg px-3 py-2 text-sm">{t('ยกเลิก')}</button><button disabled={savingUpdate} className="rounded-lg bg-primary px-4 py-2 text-sm text-white disabled:opacity-60">{savingUpdate ? t('กำลังบันทึก...') : t('บันทึกการอัปเดต')}</button></div>
+              <div className="flex justify-end gap-2"><button type="button" onClick={() => setShowUpdateForm(false)} className="rounded-full px-4 py-2 text-sm transition hover:bg-gray-50">{t('ยกเลิก')}</button><button disabled={savingUpdate} className="rounded-full bg-primary px-5 py-2 text-sm text-white transition hover:bg-primary-hover disabled:opacity-60">{savingUpdate ? t('กำลังบันทึก...') : t('บันทึกการอัปเดต')}</button></div>
             </form>}
             <div className="mt-3 space-y-3">{updates.map((item) => <article key={item.id} className="border-l-2 border-primary/30 pl-4">
               <p className="text-xs text-gray-500">{item.caretaker_name} · {formatThaiDate(item.created_at)}</p><p className="mt-1 text-sm"><b>{t('กิจกรรม:')}</b> {item.activity_note}</p>{item.result_note && <p className="text-sm"><b>{t('ผลลัพธ์:')}</b> {item.result_note}</p>}{item.next_step && <p className="text-sm"><b>{t('ขั้นตอนถัดไป:')}</b> {item.next_step}</p>}

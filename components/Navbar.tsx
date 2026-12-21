@@ -200,8 +200,8 @@ export default function Navbar() {
     ...(caretaker?.role === 'admin' ? [{ href: '/admin', label: t('ผู้ดูแลระบบ'), icon: Shield }] : []),
   ];
 
-  const actionButtonClass = 'flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#e2d9ed] transition hover:bg-white/10 hover:text-white';
-  const activeNavClass = 'bg-[#624278] text-white shadow-[inset_3px_0_0_#d8b7ee]';
+  const actionButtonClass = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#514a5b] transition hover:bg-[#f4f1f6] hover:text-[#352442]';
+  const activeNavClass = 'bg-[#f1edf4] text-[#432753]';
 
   function renderNavItems() {
     return navItems.map(({ href, label, icon: Icon }) => {
@@ -215,7 +215,7 @@ export default function Navbar() {
             if (window.matchMedia('(max-width: 1023px)').matches) setSidebarOpen(false);
           }}
           className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition duration-200 ${
-            active ? activeNavClass : 'text-[#d4c8df] hover:bg-white/10 hover:text-white'
+            active ? activeNavClass : 'text-[#514a5b] hover:bg-[#f7f5f8] hover:text-[#352442]'
           } w-full`}
         >
           <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
@@ -260,35 +260,35 @@ export default function Navbar() {
         type="button"
         aria-label={t('ปิดเมนู')}
         onClick={() => setSidebarOpen(false)}
-        className="fixed inset-0 z-40 bg-[#160d20]/50 backdrop-blur-[2px] lg:hidden"
+        className="fixed inset-0 z-40 bg-[#211a27]/35 backdrop-blur-[2px] lg:hidden"
       />}
       <aside
         aria-hidden={!sidebarOpen}
         inert={!sidebarOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col overflow-y-auto border-r border-white/10 bg-gradient-to-b from-[#30203e] via-[#291a36] to-[#21152c] px-4 py-4 shadow-[12px_0_36px_rgba(20,10,30,0.3)] transition-transform duration-300 ease-in-out lg:z-40 lg:w-72 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col overflow-y-auto border-r border-[#e9e5ec] bg-white px-4 py-4 shadow-[8px_0_24px_rgba(30,20,40,0.08)] transition-transform duration-300 ease-in-out lg:z-40 lg:w-72 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="relative mb-5 flex items-center rounded-2xl border border-[#eee8f0] bg-gradient-to-br from-white via-white to-[#faf6fc] p-3 shadow-[0_8px_24px_rgba(49,31,59,0.08)]">
-          <Link href="/" aria-label="ITPC Care : ระบบช่วยเหลือดูแลนักเรียน" className="flex min-w-0 flex-1 items-center justify-start gap-3 pr-9">
+        <div className="relative mb-5 flex items-center justify-between border-b border-[#eee9ef] pb-4">
+          <Link href="/" aria-label="ITPC Care : ระบบช่วยเหลือดูแลนักเรียน" className="flex min-w-0 flex-1 items-center justify-start gap-3 pr-10">
             <Image
               src="/cmuds-itpc-school-logo.png"
               alt="ตราสัญลักษณ์โรงเรียนสาธิตมหาวิทยาลัยเชียงใหม่"
               width={768}
               height={768}
               priority
-              className="h-[76px] w-[76px] shrink-0 rounded-full border border-[#eee8f0] bg-white object-contain shadow-sm"
+              className="h-11 w-11 shrink-0 rounded-full border border-[#eee8f0] bg-white object-contain"
             />
             <span className="min-w-0 text-left leading-tight">
-              <span className="block text-sm font-bold text-[#392747]">ITPC Care :</span>
-              <span className="block text-[11px] leading-snug text-[#76598a]">ระบบช่วยเหลือดูแลนักเรียน</span>
+              <span className="block text-sm font-bold text-[#33283b]">ITPC Care</span>
+              <span className="block text-[11px] leading-snug text-[#817987]">ระบบช่วยเหลือดูแลนักเรียน</span>
             </span>
           </Link>
           <button
             type="button"
             aria-label={t('ปิดเมนู')}
             onClick={() => setSidebarOpen(false)}
-            className="absolute right-3 top-3 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#392747] transition hover:bg-[#f2eaf7] lg:hidden"
+            className="absolute right-0 top-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#746d79] transition hover:bg-[#f4f1f6] lg:hidden"
           >
             <X size={19} />
           </button>
@@ -296,12 +296,12 @@ export default function Navbar() {
             type="button"
             aria-label={t('ซ่อนเมนู')}
             onClick={() => setSidebarOpen(false)}
-            className="absolute right-3 top-3 hidden h-8 w-8 shrink-0 place-items-center rounded-lg text-[#392747] transition hover:bg-[#f2eaf7] lg:grid"
+            className="absolute right-0 top-1 hidden h-8 w-8 shrink-0 place-items-center rounded-lg text-[#746d79] transition hover:bg-[#f4f1f6] lg:grid"
           >
             <X size={18} />
           </button>
         </div>
-        <div className="mb-5 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3.5">
+        <div className="mb-6 rounded-2xl border border-[#eee9ef] bg-[#fcfbfd] px-3 py-3">
           <div className="flex items-center gap-3">
             {caretaker?.profile_photo_url ? (
               <Image
@@ -310,25 +310,25 @@ export default function Navbar() {
                 width={44}
                 height={44}
                 unoptimized
-                className="h-11 w-11 shrink-0 rounded-xl object-cover"
+                className="h-10 w-10 shrink-0 rounded-xl object-cover"
               />
             ) : (
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#76598a] text-sm font-bold text-white">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eee7f2] text-sm font-bold text-[#70418a]">
                 {caretaker?.name?.trim().charAt(0) || 'U'}
               </span>
             )}
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">{caretaker?.name ?? ''}</p>
-              <p className="mt-0.5 text-xs text-[#c8bad4]">{caretaker?.role === 'admin' ? 'Admin' : t('ผู้ดูแล')}</p>
+              <p className="truncate text-sm font-semibold text-[#33283b]">{caretaker?.name ?? ''}</p>
+              <p className="mt-0.5 text-xs text-[#817987]">{caretaker?.role === 'admin' ? 'Admin' : t('ผู้ดูแล')}</p>
             </div>
           </div>
         </div>
-        <div className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#ad9cba]">{t('เมนูหลัก')}</div>
+        <div className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#918a96]">{t('เมนูหลัก')}</div>
         <nav aria-label={t('เมนูหลัก')} className="flex flex-col gap-1">
           {renderNavItems()}
         </nav>
-        <div className="mt-8">
-          {profilePhotoError && <p role="alert" className="mb-2 px-2 text-xs text-red-300">{profilePhotoError}</p>}
+        <div className="mt-6 border-t border-[#eee9ef] pt-4">
+          {profilePhotoError && <p role="alert" className="mb-2 px-2 text-xs text-red-600">{profilePhotoError}</p>}
           <div className="grid grid-cols-1 gap-1">
             <button type="button" aria-label="Change language" onClick={() => setLanguage(language === 'th' ? 'en' : 'th')} className={actionButtonClass}>
               <Languages size={17} />{language === 'th' ? 'EN' : 'ไทย'}
@@ -339,42 +339,42 @@ export default function Navbar() {
             <button type="button" onClick={() => setShowAdminContact(true)} className={actionButtonClass}>
               <Headset size={17} />{t('ติดต่อแอดมิน')}
             </button>
-            <button type="button" onClick={() => void logout()} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#e2d9ed] transition hover:bg-red-500/15 hover:text-red-200">
+            <button type="button" onClick={() => void logout()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#8b4a4a] transition hover:bg-[#fff1f1] hover:text-[#a83232]">
               <LogOut size={17} />{t('ออกจากระบบ')}
             </button>
           </div>
-          {logoutError && <p role="alert" className="mt-3 px-2 text-sm text-red-300">{logoutError}</p>}
+          {logoutError && <p role="alert" className="mt-3 px-2 text-sm text-red-600">{logoutError}</p>}
         </div>
         <div className="mt-auto pt-5">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-3">
+          <div className="rounded-2xl border border-[#eee9ef] bg-white p-3">
             <button
               type="button"
               aria-expanded={textScalePanelOpen}
               aria-controls="text-size-slider"
               onClick={() => setTextScalePanelOpen(!textScalePanelOpen)}
-              className="flex w-full items-center justify-between rounded-xl px-1 py-1 text-left transition hover:bg-white/5"
+              className="flex w-full items-center justify-between rounded-xl px-1 py-1 text-left transition hover:bg-[#f8f6f9]"
             >
-              <span className="text-sm font-semibold text-[#e2d9ed]">{t('ปรับขนาดข้อความ')}</span>
+              <span className="text-sm font-semibold text-[#514a5b]">{t('ปรับขนาดข้อความ')}</span>
               <span className="flex items-center gap-2">
-                <span aria-live="polite" className="text-[length:var(--app-text-10)] font-medium tabular-nums text-[#ad9cba]">
+                <span aria-live="polite" className="text-[length:var(--app-text-10)] font-medium tabular-nums text-[#817987]">
                   {textScale}%
                 </span>
                 <ChevronDown
                   aria-hidden="true"
                   size={16}
-                  className={`text-[#ad9cba] transition-transform ${textScalePanelOpen ? 'rotate-180' : ''}`}
+                  className={`text-[#817987] transition-transform ${textScalePanelOpen ? 'rotate-180' : ''}`}
                 />
               </span>
             </button>
-            <div id="text-size-slider" hidden={!textScalePanelOpen} className="mt-3 border-t border-white/10 pt-3">
+            <div id="text-size-slider" hidden={!textScalePanelOpen} className="mt-3 border-t border-[#eee9ef] pt-3">
               <div className="mb-2 flex items-center justify-between px-1">
-                <span className="text-xs font-semibold text-[#e2d9ed]">{t('ขนาดข้อความ')}</span>
-                <span className="text-[length:var(--app-text-10)] font-medium tabular-nums text-[#ad9cba]">
+                <span className="text-xs font-semibold text-[#514a5b]">{t('ขนาดข้อความ')}</span>
+                <span className="text-[length:var(--app-text-10)] font-medium tabular-nums text-[#817987]">
                   {textScale}%
                 </span>
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-black/10 px-2.5 py-2">
-                <span aria-hidden="true" className="text-xs font-bold text-[#ad9cba]">A−</span>
+              <div className="flex items-center gap-2 rounded-xl bg-[#f7f5f8] px-2.5 py-2">
+                <span aria-hidden="true" className="text-xs font-bold text-[#817987]">A−</span>
                 <input
                   type="range"
                   min={TEXT_SCALE_MIN}
@@ -384,11 +384,11 @@ export default function Navbar() {
                   aria-label={t('ขนาดข้อความ')}
                   aria-valuetext={`${textScale}%`}
                   onChange={(event) => setTextSize(Number(event.currentTarget.value))}
-                  className="h-2 min-w-0 flex-1 cursor-pointer accent-[#d8b7ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d8b7ee]"
+                  className="h-2 min-w-0 flex-1 cursor-pointer accent-[#8d6a9c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b99ac7]"
                 />
-                <span aria-hidden="true" className="text-sm font-bold text-[#e2d9ed]">A+</span>
+                <span aria-hidden="true" className="text-sm font-bold text-[#817987]">A+</span>
               </div>
-              <div className="mt-1 flex justify-between px-1 text-[length:var(--app-text-10)] text-[#ad9cba]">
+              <div className="mt-1 flex justify-between px-1 text-[length:var(--app-text-10)] text-[#817987]">
                 <span>{t('เล็ก')}</span>
                 <span>{t('ใหญ่')}</span>
               </div>
@@ -402,14 +402,14 @@ export default function Navbar() {
         aria-label={t('เปิดเมนู')}
         aria-expanded={sidebarOpen}
         onClick={() => setSidebarOpen(true)}
-        className="fixed left-4 top-4 z-40 hidden h-10 w-10 place-items-center rounded-xl bg-[#30203e] text-white shadow-lg transition hover:bg-[#422c54] lg:grid"
+        className="fixed left-4 top-4 z-40 hidden h-10 w-10 place-items-center rounded-xl border border-[#e9e5ec] bg-white text-[#514a5b] shadow-md transition hover:bg-[#f7f5f8] lg:grid"
       >
         <Menu size={20} />
       </button>}
       {logoutError && <p role="alert" className="fixed left-4 top-16 z-50 hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 lg:block">{logoutError}</p>}
       {dialog}
       <AdminContactDialog open={showAdminContact} onClose={() => setShowAdminContact(false)} />
-      {editingProfile && <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/40 p-4">
+      {editingProfile && <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#211a27]/35 p-4 backdrop-blur-[2px]">
         <form onSubmit={saveProfile} className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
           <h2 className="text-lg font-bold text-gray-800">{t('แก้ไขข้อมูลส่วนตัว')}</h2>
           <label className="mt-4 block text-sm text-gray-600">{t('ชื่อที่แสดง')}

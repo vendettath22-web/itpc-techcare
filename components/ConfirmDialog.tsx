@@ -47,7 +47,7 @@ export function useConfirmDialog(): {
 
   const dialog = mounted && pending ? createPortal((
     <div
-      className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/35 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[80] grid place-items-center bg-[#211a27]/35 p-4 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) finish(false);
       }}
@@ -57,7 +57,7 @@ export function useConfirmDialog(): {
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby={pending.description ? 'confirm-dialog-description' : undefined}
-        className="w-full max-w-sm rounded-2xl border border-white/80 bg-white p-5 shadow-[0_24px_80px_rgba(29,18,38,0.2)]"
+        className="w-full max-w-sm rounded-3xl border border-white/80 bg-white p-5 shadow-[0_24px_80px_rgba(29,18,38,0.16)]"
       >
         <div className={`mx-auto mb-4 grid h-11 w-11 place-items-center rounded-xl ${
           pending.tone === 'danger' ? 'bg-red-50 text-red-600' : 'bg-[#f3edf7] text-primary'
@@ -73,14 +73,14 @@ export function useConfirmDialog(): {
             type="button"
             autoFocus
             onClick={() => finish(false)}
-            className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
+            className="rounded-full border border-gray-200 px-5 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
           >
             {t('ยกเลิก')}
           </button>
           <button
             type="button"
             onClick={() => finish(true)}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold text-white transition ${
+            className={`rounded-full px-5 py-2 text-sm font-semibold text-white transition ${
               pending.tone === 'danger' ? 'bg-red-600 hover:bg-red-700' : 'bg-primary hover:bg-primary-hover'
             }`}
           >

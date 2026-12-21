@@ -67,12 +67,12 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#faf8fc] px-4 py-8 sm:px-6">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f7f6f8] px-4 py-8 sm:px-6">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#efe5f5] blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -right-36 h-96 w-96 rounded-full bg-[#f1e9f5] blur-3xl" />
-      <section className="relative w-full max-w-[440px] rounded-[1.75rem] border border-white bg-white px-6 py-8 shadow-[0_24px_70px_rgba(63,35,78,0.12)] sm:px-10 sm:py-10">
+      <section className="relative w-full max-w-[440px] rounded-3xl border border-[#eee9ef] bg-white px-6 py-8 shadow-[0_20px_56px_rgba(49,31,59,0.09)] sm:px-10 sm:py-10">
         <div className="mb-3 flex justify-end">
-          <button type="button" onClick={() => setLanguage(language === 'th' ? 'en' : 'th')} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600">{language === 'th' ? 'EN' : 'ไทย'}</button>
+          <button type="button" onClick={() => setLanguage(language === 'th' ? 'en' : 'th')} className="rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50">{language === 'th' ? 'EN' : 'ไทย'}</button>
         </div>
         <div className="mx-auto w-full max-w-[160px]">
           <Image
@@ -106,7 +106,7 @@ export default function LoginPage() {
                     setSelectedCaretakerId(event.target.value);
                     setError('');
                   }}
-                  className="w-full appearance-none rounded-xl border border-gray-200 bg-white py-3.5 pl-11 pr-4 text-sm transition hover:border-[#c5acd2] focus:border-primary"
+                  className="w-full appearance-none rounded-2xl border border-gray-200 bg-white py-3.5 pl-11 pr-4 text-sm transition hover:border-[#c5acd2] focus:border-primary"
                   required
                   disabled={loadingCaretakers || caretakers.length === 0}
                 >
@@ -120,7 +120,7 @@ export default function LoginPage() {
 
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700" htmlFor="pin">{t('รหัส PIN')}</label>
-              <div className="flex items-center rounded-xl border border-gray-200 bg-white transition focus-within:border-primary focus-within:ring-4 focus-within:ring-[#70418a]/10">
+              <div className="flex items-center rounded-2xl border border-gray-200 bg-white transition focus-within:border-primary focus-within:ring-4 focus-within:ring-[#70418a]/10">
                 <LockKeyhole size={18} aria-hidden="true" className="ml-4 shrink-0 text-gray-400" />
                 <input
                   id="pin"
@@ -147,9 +147,9 @@ export default function LoginPage() {
             </div>
 
             {!loadingCaretakers && caretakers.length === 0 && !error && (
-              <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{t('ไม่พบรายชื่อครูที่ใช้งานอยู่')}</p>
+              <p role="alert" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{t('ไม่พบรายชื่อครูที่ใช้งานอยู่')}</p>
             )}
-            {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+            {error && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
             {!loadingCaretakers && caretakers.length === 0 && error && (
               <button
                 type="button"
@@ -166,14 +166,14 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading || loadingCaretakers || caretakers.length === 0 || !selectedCaretakerId}
-              className="w-full rounded-xl bg-primary px-4 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(112,65,138,0.2)] transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_12px_24px_rgba(112,65,138,0.25)] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+              className="w-full rounded-full bg-primary px-4 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(112,65,138,0.18)] transition hover:bg-primary-hover hover:shadow-[0_12px_24px_rgba(112,65,138,0.22)] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
             >
               {loading ? t('กำลังตรวจสอบ...') : t('เข้าสู่ระบบ')}
             </button>
         </form>
         <div className="mt-6 flex flex-col items-center gap-2 text-center">
           <p className="text-xs text-gray-400">{t('หากเข้าใช้งานไม่ได้ กรุณาติดต่อผู้ดูแลระบบ')}</p>
-          <button type="button" onClick={() => setShowAdminContact(true)} className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary-light">
+          <button type="button" onClick={() => setShowAdminContact(true)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary-light">
             <Headset size={16} />{t('ติดต่อแอดมิน')}
           </button>
         </div>

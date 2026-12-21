@@ -184,7 +184,7 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#211a27]/35 p-3 backdrop-blur-[2px] sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       {dialog}
       <section role="dialog" aria-modal="true" aria-labelledby="new-case-title" className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
         <div className="mb-5 flex items-start justify-between">
@@ -192,7 +192,7 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
             <p className="text-sm font-medium text-primary">{t('บันทึกการดูแล')}</p>
             <h2 id="new-case-title" className="text-xl font-bold text-gray-800">{t(caseToEdit ? 'แก้ไขเคส' : 'สร้างเคสใหม่')}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('ปิด')} className="rounded-full p-2 text-gray-500 hover:bg-gray-100"><X size={20} /></button>
+          <button type="button" onClick={onClose} aria-label={t('ปิด')} className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100"><X size={20} /></button>
         </div>
         {loading ? <p className="py-10 text-center text-gray-500">{t('กำลังโหลดข้อมูล...')}</p> : (
           <form onSubmit={submit} className="space-y-5">
@@ -204,20 +204,20 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
                 </select>
               </label>
               <div className="grid gap-2 sm:grid-cols-[1fr_140px_110px]">
-                <div className="flex items-center gap-2 rounded-xl border border-gray-200 px-3">
+                <div className="flex items-center gap-2 rounded-full border border-gray-200 px-4">
                   <Search size={17} className="text-gray-400" />
                   <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('ค้นหาชื่อ / รหัส / ชื่อเล่น')} className="w-full py-2.5 text-sm outline-none" />
                 </div>
-                <select value={gradeFilter} onChange={(event) => { setGradeFilter(event.target.value); setRoomFilter(''); }} className="rounded-xl border border-gray-200 px-3 py-2 text-sm">
+                <select value={gradeFilter} onChange={(event) => { setGradeFilter(event.target.value); setRoomFilter(''); }} className="rounded-full border border-gray-200 px-4 py-2 text-sm">
                   <option value="">{t('ทุกระดับชั้น')}</option>
                   {grades.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
                 </select>
-                <select value={roomFilter} onChange={(event) => setRoomFilter(event.target.value)} className="rounded-xl border border-gray-200 px-3 py-2 text-sm">
+                <select value={roomFilter} onChange={(event) => setRoomFilter(event.target.value)} className="rounded-full border border-gray-200 px-4 py-2 text-sm">
                   <option value="">{t('ทุกห้อง')}</option>
                   {rooms.map((room) => <option key={room} value={room}>{room}</option>)}
                 </select>
               </div>
-              <div className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-gray-100">
+              <div className="mt-2 max-h-40 overflow-y-auto rounded-2xl border border-gray-100">
                 {filteredStudents.length ? filteredStudents.map((student) => {
                   const checked = selectedStudents.some((item) => item.id === student.id);
                   return <label key={student.id} className="flex cursor-pointer items-center gap-3 border-b border-gray-100 px-3 py-2.5 last:border-0 hover:bg-[#faf8fb]">
@@ -229,7 +229,7 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
               </div>
               {selectedStudents.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{selectedStudents.map((student) => <span key={student.id} className="flex items-center gap-1 rounded-full bg-primary-light px-3 py-1 text-xs text-primary">{studentName(student)}<button type="button" onClick={() => toggleStudent(student)} aria-label={`นำ ${studentName(student)} ออก`}><X size={13} /></button></span>)}</div>}
             </div>
-            <section aria-labelledby="case-service-title" className="rounded-2xl border border-primary/15 bg-[#fcfbfd] p-4 sm:p-5">
+            <section aria-labelledby="case-service-title" className="rounded-3xl border border-primary/15 bg-[#fcfbfd] p-4 sm:p-5">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <h3 id="case-service-title" className="text-sm font-bold text-gray-800">{t('เลือกรูปแบบบริการ')} <span className="text-red-500">*</span></h3>
@@ -246,7 +246,7 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => { setServiceType(service.value); setError(''); }}
-                    className={`flex min-h-[88px] items-start gap-3 rounded-xl border p-3 text-left transition-colors ${selected ? 'border-primary bg-primary-light/60 ring-2 ring-primary/20' : 'border-gray-200 bg-white hover:border-primary/40 hover:bg-primary-light/20'}`}
+                    className={`flex min-h-[88px] items-start gap-3 rounded-2xl border p-3 text-left transition-colors ${selected ? 'border-primary bg-primary-light/60 ring-2 ring-primary/20' : 'border-gray-200 bg-white hover:border-primary/40 hover:bg-primary-light/20'}`}
                   >
                     <span className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg ${selected ? 'bg-primary text-white' : 'bg-[#f3eff6] text-primary'}`}><Icon size={18} /></span>
                     <span className="min-w-0 flex-1">
@@ -285,8 +285,8 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
             </div>
             {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
-              <button type="button" onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50">{t('ยกเลิก')}</button>
-              <button type="submit" disabled={saving || !currentUser} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60">{saving ? t('กำลังบันทึก...') : t(caseToEdit ? 'บันทึกการแก้ไข' : 'บันทึกเคส')}</button>
+              <button type="button" onClick={onClose} className="rounded-full px-5 py-2.5 text-sm text-gray-600 transition hover:bg-gray-50">{t('ยกเลิก')}</button>
+              <button type="submit" disabled={saving || !currentUser} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60">{saving ? t('กำลังบันทึก...') : t(caseToEdit ? 'บันทึกการแก้ไข' : 'บันทึกเคส')}</button>
             </div>
           </form>
         )}

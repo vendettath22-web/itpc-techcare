@@ -56,7 +56,7 @@ export default function AdminContactDialog({ open, onClose }: Props) {
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-slate-950/60 p-4" onMouseDown={(event) => {
+    <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-[#211a27]/35 p-4 backdrop-blur-[2px]" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
       <section role="dialog" aria-modal="true" aria-labelledby="admin-contact-title" className="my-auto w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
@@ -83,7 +83,7 @@ export default function AdminContactDialog({ open, onClose }: Props) {
                   <p className="mt-1 text-xs text-gray-500">{t('ผู้ดูแลระบบ')}</p>
                 </div>
                 {contact.phone
-                  ? <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-hover"><Phone size={15} />{contact.phone}</a>
+                  ? <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="flex shrink-0 items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover"><Phone size={15} />{contact.phone}</a>
                   : <span className="text-xs text-gray-400">{t('ยังไม่มีเบอร์โทร')}</span>}
               </article>)}
             </div> : <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">{t('ยังไม่มีข้อมูลติดต่อแอดมิน กรุณาติดต่อผู้ดูแลระบบผ่านช่องทางที่โรงเรียนกำหนด')}</p>}
