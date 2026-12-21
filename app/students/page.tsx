@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Archive, FileSpreadsheet, Pencil, Search, Upload, UserPlus, UsersRound } from 'lucide-react';
+import { Archive, FileSpreadsheet, Pencil, Search, Upload, UserPlus, UsersRound, X } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import ImagePreview from '@/components/ImagePreview';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
@@ -147,6 +147,11 @@ export default function StudentsPage() {
   const hasSelectedClassroom = STUDENT_CLASSROOM_OPTIONS.some(
     ({ grade: optionGrade, room: optionRoom }) => `${optionGrade}/${optionRoom}` === selectedClassroom,
   );
+  function closeStudentForm() {
+    setShowStudentForm(false);
+    setEditingStudent(null);
+  }
+
   async function saveStudent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const intakeFormData = { ...studentForm.intakeFormData };
@@ -367,11 +372,13 @@ export default function StudentsPage() {
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">{t('ข้อมูลนักเรียน')}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#2b2132]">{t('รายชื่อนักเรียน')}</h1>
         <p className="mt-2 text-sm text-gray-500">{t('ปีการศึกษา')} {selectedYear} · {students.length} {t('นักเรียน')}</p>
-        {user.role === 'admin' && <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
           <button onClick={() => { setEditingStudent(null); setStudentForm(createEmptyStudentForm(selectedYear || DEFAULT_ACADEMIC_YEAR)); setShowStudentForm(true); }} className="flex items-center gap-2 rounded-full bg-[#e2f0d9] px-4 py-2.5 text-sm font-semibold text-[#426844] transition hover:bg-[#d6e9ca]"><UserPlus size={17} />{t('เพิ่มนักเรียน')}</button>
-          <button onClick={() => { setImportAcademicYear(selectedYear || DEFAULT_ACADEMIC_YEAR); setImportError(''); setShowImportDialog(true); }} className="flex items-center gap-2 rounded-full bg-[#f0eff0] px-4 py-2.5 text-sm font-semibold text-[#413c45] transition hover:bg-[#e8e6e9]"><FileSpreadsheet size={17} />{t('นำเข้า Excel')}</button>
-          <button disabled={saving} onClick={() => void archiveAllStudents()} className="flex items-center gap-2 rounded-full border border-red-100 bg-[#fff4f4] px-4 py-2.5 text-sm font-semibold text-[#9b4747] transition hover:bg-[#ffe9e9] disabled:opacity-60"><Archive size={17} />{t('เก็บนักเรียนทั้งหมดเข้าคลัง')}</button>
-        </div>}
+          {user.role === 'admin' && <>
+            <button onClick={() => { setImportAcademicYear(selectedYear || DEFAULT_ACADEMIC_YEAR); setImportError(''); setShowImportDialog(true); }} className="flex items-center gap-2 rounded-full bg-[#f0eff0] px-4 py-2.5 text-sm font-semibold text-[#413c45] transition hover:bg-[#e8e6e9]"><FileSpreadsheet size={17} />{t('นำเข้า Excel')}</button>
+            <button disabled={saving} onClick={() => void archiveAllStudents()} className="flex items-center gap-2 rounded-full border border-red-100 bg-[#fff4f4] px-4 py-2.5 text-sm font-semibold text-[#9b4747] transition hover:bg-[#ffe9e9] disabled:opacity-60"><Archive size={17} />{t('เก็บนักเรียนทั้งหมดเข้าคลัง')}</button>
+          </>}
+        </div>
       </div>
       {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error} <button onClick={() => { setLoading(true); void loadData(selectedYear); }} className="underline">{t('ลองอีกครั้ง')}</button></p>}
       {notice && <p role="status" className="mb-4 rounded-xl bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
@@ -392,17 +399,20 @@ export default function StudentsPage() {
             </Link>
             <span className="shrink-0 text-right"><span className="block text-lg font-bold text-primary">{caseCounts.get(student.id) ?? 0}</span><span className="text-[length:var(--app-text-11)] text-gray-400">{t('เคส')}</span></span>
           </div>
-          {user.role === 'admin' && <div className="mt-3 grid grid-cols-2 gap-2">
-            <button disabled={saving} onClick={() => void editStudent(student)} className="flex items-center justify-center gap-2 rounded-full border border-primary/30 py-2 text-xs font-medium text-primary transition hover:bg-primary-light disabled:opacity-60"><Pencil size={14} />{t('แก้ไขข้อมูล')}</button>
+          <div className={`mt-3 grid gap-2 ${user.role === 'admin' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {user.role === 'admin' && <button disabled={saving} onClick={() => void editStudent(student)} className="flex items-center justify-center gap-2 rounded-full border border-primary/30 py-2 text-xs font-medium text-primary transition hover:bg-primary-light disabled:opacity-60"><Pencil size={14} />{t('แก้ไขข้อมูล')}</button>}
             <button disabled={saving} onClick={() => void deactivateStudent(student)} className="rounded-full border border-red-200 py-2 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60">{t('ปิดข้อมูลนักเรียน')}</button>
-          </div>}
+          </div>
         </article>)}
       </div> : <div className="rounded-3xl border border-dashed border-gray-300 bg-white py-14 text-center text-sm text-gray-500">{students.length ? t('ไม่พบนักเรียนที่ตรงกับตัวกรอง') : `${t('ยังไม่มีข้อมูลนักเรียนปีการศึกษา')} ${selectedYear}`}</div>}
     </section>
 
     {showStudentForm && <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#211a27]/35 p-4 backdrop-blur-[2px]">
       <form onSubmit={saveStudent} className="my-auto max-h-[calc(100vh-2rem)] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
-        <header className="border-b border-gray-200 pb-5 text-center">
+        <header className="relative border-b border-gray-200 pb-5 text-center">
+          <button type="button" disabled={saving} onClick={closeStudentForm} aria-label={t('ปิด')} title={t('ปิด')} className="absolute right-0 top-0 rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 disabled:opacity-50">
+            <X size={20} />
+          </button>
           <Image
             src="/cmuds-itpc-school-logo.png"
             alt="ตราสัญลักษณ์โรงเรียนสาธิตมหาวิทยาลัยเชียงใหม่"
@@ -414,7 +424,7 @@ export default function StudentsPage() {
           <p className="mt-3 text-sm text-gray-700">{t('ฝ่ายส่งเสริมพัฒนาการและกิจการนักเรียน')}</p>
           <p className="text-sm text-gray-700">{t('โรงเรียนสาธิตมหาวิทยาลัยเชียงใหม่ ระดับอนุบาลและประถมศึกษา')}</p>
           <h2 className="mt-2 text-xl font-bold text-gray-900">{t('แบบบันทึกข้อมูลนักเรียน')}</h2>
-          <p className="mt-1 text-sm text-gray-500">{t(editingStudent ? 'แก้ไขได้เฉพาะ admin และข้อมูลยังแยกตามปีการศึกษา' : 'เพิ่มได้เฉพาะ admin และข้อมูลจะแยกตามปีการศึกษา')}</p>
+          <p className="mt-1 text-sm text-gray-500">{t(editingStudent ? 'แก้ไขได้เฉพาะ admin และข้อมูลยังแยกตามปีการศึกษา' : 'สมาชิกทุกคนสามารถเพิ่มนักเรียนได้และข้อมูลแยกตามปีการศึกษา')}</p>
         </header>
         {STUDENT_INTAKE_SECTIONS.map((section, sectionIndex) => <fieldset key={section.title} className="mt-6 border-t border-gray-100 pt-4">
           <legend className="px-1 text-base font-semibold text-gray-800">
@@ -588,7 +598,7 @@ export default function StudentsPage() {
           </div>
         </fieldset>)}
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={() => { setShowStudentForm(false); setEditingStudent(null); }} className="rounded-full px-5 py-2 text-sm text-gray-600 transition hover:bg-gray-50">{t('ยกเลิก')}</button>
+          <button type="button" onClick={closeStudentForm} className="rounded-full px-5 py-2 text-sm text-gray-600 transition hover:bg-gray-50">{t('ยกเลิก')}</button>
           <button disabled={saving} className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-white transition hover:bg-primary-hover disabled:opacity-60">{saving ? t('กำลังบันทึก...') : t(editingStudent ? 'บันทึกการแก้ไข' : 'บันทึกนักเรียน')}</button>
         </div>
       </form>

@@ -202,6 +202,9 @@ async function uploadProfilePhoto(
       : '20261027000003_caretaker_profile_fields.sql';
     throw new Error(`ยังไม่มีพื้นที่เก็บรูปใน Supabase กรุณารัน migration ${migration} แล้วลองใหม่`);
   }
+  if (bucket === 'student-photos' && error?.message.toLowerCase().includes('row-level security')) {
+    throw new Error('สิทธิ์เพิ่มรูปนักเรียนยังไม่พร้อม กรุณารัน migration 20261221113000_fix_caretaker_student_create_deactivate.sql บน Supabase');
+  }
   throwIfError(error);
   return path;
 }
@@ -234,6 +237,9 @@ async function uploadStudentDocument(
     });
   if (error?.message.toLowerCase().includes('bucket not found')) {
     throw new Error('ยังไม่มีพื้นที่เก็บใบรับรองแพทย์ กรุณารัน migration 20261123000000_case_location_student_phone_documents.sql แล้วลองใหม่');
+  }
+  if (error?.message.toLowerCase().includes('row-level security')) {
+    throw new Error('สิทธิ์แนบใบรับรองแพทย์ยังไม่พร้อม กรุณารัน migration 20261221113000_fix_caretaker_student_create_deactivate.sql บน Supabase');
   }
   throwIfError(error);
   return path;
@@ -666,7 +672,6 @@ export async function POST(request: Request) {
         return response(students);
       }
       case 'createStudent': {
-        if (!isAdmin(caretaker)) return response('ต้องใช้สิทธิ์ admin', 403);
         const id = randomUUID();
         const room = body.room === '' || body.room === null ? null : Number(body.room);
         if (room !== null && (!Number.isInteger(room) || room < 1)) {
@@ -713,6 +718,12 @@ export async function POST(request: Request) {
         }
         if (error?.message.toLowerCase().includes('admin_create_student_with_intake_form')) {
           throw new Error('ระบบบันทึกข้อมูลนักเรียนและเอกสารยังไม่พร้อม กรุณารัน migration 20261123000000_case_location_student_phone_documents.sql บน Supabase');
+        }
+        if (error?.message.toLowerCase().includes('admin role required')) {
+          throw new Error('สิทธิ์เพิ่มนักเรียนยังไม่พร้อม กรุณารัน migration 20261221113000_fix_caretaker_student_create_deactivate.sql บน Supabase');
+        }
+        if (error?.message.toLowerCase().includes('relation "public.students" does not exist')) {
+          throw new Error('การบันทึกข้อมูลนักเรียนยังไม่พร้อม กรุณารัน migration 20261221113000_fix_caretaker_student_create_deactivate.sql บน Supabase');
         }
         throwIfError(error);
         const studentName = [firstName, lastName].filter(Boolean).join(' ') || studentId || id;
@@ -802,7 +813,6 @@ export async function POST(request: Request) {
         return response(null);
       }
       case 'deactivateStudent': {
-        if (!isAdmin(caretaker)) return response('ต้องใช้สิทธิ์ admin', 403);
         const id = requiredString(body, 'id');
         const { data: target, error: targetError } = await supabase
           .from('itpc_takecare_students')
@@ -810,9 +820,16 @@ export async function POST(request: Request) {
           .eq('id', id)
           .maybeSingle();
         throwIfError(targetError);
+        if (!target) return response('ไม่พบข้อมูลนักเรียนที่เปิดใช้งาน', 404);
         const { error } = await supabase.rpc('admin_deactivate_student', {
           p_id: id,
         });
+        if (
+          error?.message.toLowerCase().includes('admin role required') ||
+          error?.message.toLowerCase().includes('relation "public.students" does not exist')
+        ) {
+          throw new Error('สิทธิ์นำข้อมูลนักเรียนออกจากรายชื่อยังไม่พร้อม กรุณารัน migration 20261221113000_fix_caretaker_student_create_deactivate.sql บน Supabase');
+        }
         throwIfError(error);
         const studentName = [target?.first_name_th, target?.last_name_th].filter(Boolean).join(' ') || id;
         await recordUsageLog(
@@ -1051,11 +1068,14 @@ export async function POST(request: Request) {
         return response(null);
       }
       case 'deleteCase': {
-        if (!isAdmin(caretaker)) return response('ต้องใช้สิทธิ์ admin', 403);
         const caseId = requiredString(body, 'caseId');
         const { error } = await supabase.rpc('admin_delete_case', { p_case_id: caseId });
-        if (error?.message.toLowerCase().includes('admin_delete_case')) {
-          throw new Error('ระบบลบเคสยังไม่พร้อม กรุณารัน migration 20261124000002_case_delete_and_student_defaults.sql บน Supabase');
+        const deleteErrorMessage = error?.message.toLowerCase() ?? '';
+        if (deleteErrorMessage.includes('admin_delete_case') || deleteErrorMessage.includes('admin role required')) {
+          throw new Error('สิทธิ์ลบเคสของครูยังไม่พร้อม กรุณารัน migration 20261221114000_caretaker_delete_own_cases.sql บน Supabase');
+        }
+        if (deleteErrorMessage.includes('case not found or not authorized')) {
+          return response('ไม่มีสิทธิ์ลบเคสนี้', 403);
         }
         throwIfError(error);
         await recordUsageLog(supabase, caretaker, 'delete_case', `case ${caseId}`);

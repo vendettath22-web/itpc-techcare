@@ -61,6 +61,7 @@ export default function CaseDetailModal({ caseItem, onClose, onUpdated }: Props)
   const { t } = useLanguage();
   const relatedCaretakerIds = (caseItem.caretakers ?? []).map((caretaker) => caretaker.id);
   const isAssigned = Boolean(user && relatedCaretakerIds.includes(user.id));
+  const canDeleteCase = user?.role === 'admin' || (user?.role === 'caretaker' && caseItem.created_by === user.id);
 
   useEffect(() => {
     if (!printPending || !serviceFormPrintData) return;
@@ -249,7 +250,7 @@ export default function CaseDetailModal({ caseItem, onClose, onUpdated }: Props)
   }
 
   async function deleteCase() {
-    if (user?.role !== 'admin') return;
+    if (!canDeleteCase) return;
     if (!await confirm({
       title: 'ลบเคสนี้?',
       description: 'การลบจะลบแบบฟอร์มบริการ บันทึกติดตาม และลายเซ็นที่เกี่ยวข้องด้วย และไม่สามารถกู้คืนได้',
@@ -690,7 +691,7 @@ export default function CaseDetailModal({ caseItem, onClose, onUpdated }: Props)
         <div className="mb-5 flex items-start justify-between gap-3">
           <div><p className="text-sm font-medium text-primary">{t('รายละเอียดและบันทึกติดตาม')}</p><h2 id="case-detail-title" className="text-xl font-bold">{t(caseDisplayName(caseItem))}</h2></div>
           <div className="flex items-center gap-1">
-            {user?.role === 'admin' && <button type="button" disabled={deletingCase} onClick={() => void deleteCase()} className="flex items-center gap-2 rounded-full border border-red-200 px-4 py-2 text-sm text-red-700 transition hover:bg-red-50 disabled:opacity-60"><Trash2 size={15} />{deletingCase ? t('กำลังลบ...') : t('ลบเคส')}</button>}
+            {canDeleteCase && <button type="button" disabled={deletingCase} onClick={() => void deleteCase()} className="flex items-center gap-2 rounded-full border border-red-200 px-4 py-2 text-sm text-red-700 transition hover:bg-red-50 disabled:opacity-60"><Trash2 size={15} />{deletingCase ? t('กำลังลบ...') : t('ลบเคส')}</button>}
             {user?.role === 'admin' && <button type="button" onClick={() => setShowCaseEditor(true)} className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50"><Pencil size={15} />{t('แก้ไขเคส')}</button>}
             <button type="button" onClick={onClose} aria-label={t('ปิด')} className="rounded-full p-2 text-gray-500 hover:bg-gray-100"><X size={20} /></button>
           </div>

@@ -1,20 +1,27 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Brain, Eye, HandHeart, MessageCircle, Sparkles, UsersRound, Search, X } from 'lucide-react';
+import { Brain, ChevronLeft, ChevronRight, Eye, HandHeart, MessageCircle, Sparkles, UsersRound, Search, X } from 'lucide-react';
+import { addDays, addMonths, differenceInCalendarDays, endOfMonth, format, isSameMonth, parseISO, startOfMonth, startOfWeek } from 'date-fns';
 import { useConfirmDialog } from '@/components/ConfirmDialog';
 import { useLanguage } from '@/lib/language';
 import { requestApi } from '@/lib/api';
-import { studentName } from '@/lib/cases';
+import { appointmentStatusName, caseDisplayName, studentName } from '@/lib/cases';
 import { CASE_SERVICES, type CaseServiceType } from '@/lib/case-services';
 import { useSessionCaretaker } from '@/lib/session';
 import type { itpc_takecare_caretakers, itpc_takecare_cases, itpc_takecare_students } from '@/types/database';
 
-type Props = { onClose: () => void; onSaved: () => void; caseToEdit?: itpc_takecare_cases };
+type Props = {
+  onClose: () => void;
+  onSaved: () => void;
+  caseToEdit?: itpc_takecare_cases;
+  existingCases?: itpc_takecare_cases[];
+  appointmentsLoading?: boolean;
+};
 
 const serviceIcons = [UsersRound, MessageCircle, Eye, HandHeart, Brain, Sparkles, Sparkles] as const;
 
-export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
+export default function CaseFormModal({ onClose, onSaved, caseToEdit, existingCases, appointmentsLoading = false }: Props) {
   const [students, setStudents] = useState<itpc_takecare_students[]>([]);
   const [caretakers, setCaretakers] = useState<itpc_takecare_caretakers[]>([]);
   const [selectedStudents, setSelectedStudents] = useState<itpc_takecare_students[]>(caseToEdit?.students ?? []);
@@ -34,12 +41,13 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
     date.setTime(date.getTime() - date.getTimezoneOffset() * 60000);
     return date.toISOString().slice(0, 16);
   });
+  const [calendarMonth, setCalendarMonth] = useState(() => startOfMonth(new Date(caseToEdit?.scheduled_at ?? Date.now())));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const currentUser = useSessionCaretaker();
   const { confirm, dialog } = useConfirmDialog();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const isAdmin = currentUser?.role === 'admin';
   const selectedCaretakers = currentUser
     ? (isAdmin ? caretakerChoices : [...new Set([currentUser.id, ...caretakerChoices])])
@@ -104,6 +112,22 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
       (!gradeFilter || student.grade === gradeFilter) &&
       (!roomFilter || String(student.room) === roomFilter);
   });
+  const showAppointmentCalendar = !caseToEdit && existingCases !== undefined;
+  const selectedDateKey = scheduledAt.slice(0, 10);
+  const appointmentsByDate = useMemo(() => {
+    const grouped = new Map<string, itpc_takecare_cases[]>();
+    for (const item of existingCases ?? []) {
+      const key = format(new Date(item.scheduled_at), 'yyyy-MM-dd');
+      grouped.set(key, [...(grouped.get(key) ?? []), item]);
+    }
+    return grouped;
+  }, [existingCases]);
+  const selectedDayCases = appointmentsByDate.get(selectedDateKey) ?? [];
+  const calendarDays = useMemo(() => {
+    const first = startOfWeek(startOfMonth(calendarMonth), { weekStartsOn: 0 });
+    const count = Math.ceil((differenceInCalendarDays(endOfMonth(calendarMonth), first) + 1) / 7) * 7;
+    return Array.from({ length: count }, (_, index) => addDays(first, index));
+  }, [calendarMonth]);
 
   function toggleStudent(student: itpc_takecare_students) {
     setSelectedStudents((current) => current.some((item) => item.id === student.id)
@@ -115,6 +139,16 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
     setCaretakerChoices((current) => current.includes(id)
       ? (id === currentUser?.id ? current : current.filter((item) => item !== id))
       : [...current, id]);
+  }
+
+  function updateScheduledAt(value: string) {
+    setScheduledAt(value);
+    if (value) setCalendarMonth(startOfMonth(parseISO(value)));
+  }
+
+  function selectCalendarDate(date: Date) {
+    setScheduledAt(`${format(date, 'yyyy-MM-dd')}${scheduledAt.slice(10)}`);
+    setCalendarMonth(startOfMonth(date));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -258,11 +292,61 @@ export default function CaseFormModal({ onClose, onSaved, caseToEdit }: Props) {
                 })}
               </div>
             </section>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className={`grid gap-4 ${showAppointmentCalendar ? 'md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'sm:grid-cols-2'}`}>
               <div>
                 <label htmlFor="scheduled-at" className="mb-2 block text-sm font-semibold">{t('วันและเวลานัดหมาย')}</label>
-                <input id="scheduled-at" type="datetime-local" required value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} className="w-full rounded-xl border border-gray-200 px-3 py-2.5" />
+                <input id="scheduled-at" type="datetime-local" required value={scheduledAt} onChange={(event) => updateScheduledAt(event.target.value)} className="w-full rounded-xl border border-gray-200 px-3 py-2.5" />
               </div>
+              {showAppointmentCalendar && <section aria-labelledby="case-appointment-calendar-title" className="rounded-2xl border border-[#eee8f1] bg-[#faf9fb] p-3 sm:p-4">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div>
+                    <h3 id="case-appointment-calendar-title" className="text-sm font-bold text-[#35223f]">{t('ปฏิทินนัดหมาย')}</h3>
+                    <p className="text-[11px] text-gray-500">{t('เลือกวันที่เพื่อดูนัดและตั้งวันนัด')}</p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button type="button" aria-label={language === 'th' ? 'เดือนก่อนหน้า' : 'Previous month'} onClick={() => setCalendarMonth((current) => startOfMonth(addMonths(current, -1)))} className="grid h-8 w-8 place-items-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"><ChevronLeft size={16} /></button>
+                    <span className="min-w-24 text-center text-xs font-semibold text-gray-700">{new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en-US', { month: 'short', year: 'numeric' }).format(calendarMonth)}</span>
+                    <button type="button" aria-label={language === 'th' ? 'เดือนถัดไป' : 'Next month'} onClick={() => setCalendarMonth((current) => startOfMonth(addMonths(current, 1)))} className="grid h-8 w-8 place-items-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"><ChevronRight size={16} /></button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-gray-500">
+                  {(language === 'th' ? ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((day) => <span key={day} className="py-1">{day}</span>)}
+                </div>
+                <div className="grid grid-cols-7 gap-1">
+                  {calendarDays.map((date) => {
+                    const dateKey = format(date, 'yyyy-MM-dd');
+                    const dateCases = appointmentsByDate.get(dateKey) ?? [];
+                    const selected = dateKey === selectedDateKey;
+                    return <button
+                      key={dateKey}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-label={`${language === 'th' ? 'เลือกวันที่' : 'Select date'} ${format(date, 'dd/MM/yyyy')}${dateCases.length ? `, ${dateCases.length} ${t('นัดหมาย')}` : ''}`}
+                      onClick={() => selectCalendarDate(date)}
+                      className={`flex min-h-10 flex-col items-center justify-center rounded-lg text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${selected ? 'bg-primary text-white' : isSameMonth(date, calendarMonth) ? dateCases.length ? 'bg-[#fff1e8] text-[#95542e] hover:bg-[#ffe8d8]' : 'bg-white text-gray-700 hover:bg-[#f1eaf5]' : 'bg-transparent text-gray-300 hover:bg-gray-100'}`}
+                    >
+                      <span className="leading-4">{format(date, 'd')}</span>
+                      {dateCases.length > 0 && <span className={`min-w-4 rounded-full px-1 text-[9px] font-bold leading-3 ${selected ? 'bg-white/20 text-white' : 'bg-[#f3d9c8] text-[#8b4b28]'}`}>{dateCases.length}</span>}
+                    </button>;
+                  })}
+                </div>
+                <div aria-live="polite" className="mt-3 border-t border-[#eee8f1] pt-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <p className="font-semibold text-gray-700">{selectedDateKey ? new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en-US', { dateStyle: 'medium' }).format(new Date(`${selectedDateKey}T12:00:00`)) : t('วันและเวลานัดหมาย')}</p>
+                    {!appointmentsLoading && <span className="text-gray-500">{selectedDayCases.length} {t('นัดหมาย')}</span>}
+                  </div>
+                  {appointmentsLoading
+                    ? <p className="mt-2 text-xs text-gray-400">{t('กำลังโหลดเคส...')}</p>
+                    : selectedDayCases.length
+                      ? <div className="mt-2 max-h-24 space-y-1 overflow-y-auto">
+                        {selectedDayCases.map((item) => <div key={item.id} className="rounded-lg bg-white px-2.5 py-1.5 text-xs">
+                          <p className="font-medium text-gray-700">{format(new Date(item.scheduled_at), 'HH:mm')} · {t(caseDisplayName(item))} <span className="font-normal text-gray-500">({t(appointmentStatusName(item.appointment_status))})</span></p>
+                          <p className="mt-0.5 truncate text-gray-500">{(item.students ?? []).map(studentName).join(', ') || t('ไม่ระบุชื่อ')}</p>
+                        </div>)}
+                      </div>
+                      : <p className="mt-2 text-xs text-gray-400">{t('ไม่มีนัดหมายในวันที่เลือก')}</p>}
+                </div>
+              </section>}
             </div>
             <div>
               <label htmlFor="case-location" className="mb-2 block text-sm font-semibold">{t('สถานที่นัดหมาย')}</label>

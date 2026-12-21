@@ -292,7 +292,12 @@ export default function Home() {
           </div>}
         </div>
       </section>
-      {showForm && <CaseFormModal onClose={() => setShowForm(false)} onSaved={() => void loadCases()} />}
+      {showForm && <CaseFormModal
+        existingCases={visibleCases}
+        appointmentsLoading={loading}
+        onClose={() => setShowForm(false)}
+        onSaved={() => void loadCases()}
+      />}
       {selectedDate && <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#211a27]/35 p-3 backdrop-blur-[2px] sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedDate(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="calendar-date-cases-title" className="max-h-[85vh] w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-2xl">
           <div className="flex items-start justify-between gap-3 border-b border-gray-100 p-5">
