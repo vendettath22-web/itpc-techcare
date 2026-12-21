@@ -61,6 +61,11 @@ export default function Navbar() {
   const [profileAge, setProfileAge] = useState(caretaker?.age ? String(caretaker.age) : '');
   const [profilePhoto, setProfilePhoto] = useState('');
   const [profileError, setProfileError] = useState('');
+  const [profileNotice, setProfileNotice] = useState('');
+  const [currentPin, setCurrentPin] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [changingPin, setChangingPin] = useState(false);
   const [showAdminContact, setShowAdminContact] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profilePhotoError, setProfilePhotoError] = useState('');
@@ -127,6 +132,10 @@ export default function Navbar() {
       setProfileAge(current.age ? String(current.age) : '');
       setProfilePhoto('');
       setProfileError('');
+      setProfileNotice('');
+      setCurrentPin('');
+      setNewPin('');
+      setConfirmPin('');
       setEditingProfile(true);
     } catch (error) {
       setProfileError(error instanceof Error ? error.message : 'โหลดข้อมูลโปรไฟล์ไม่สำเร็จ');
@@ -157,6 +166,31 @@ export default function Navbar() {
       setEditingProfile(false);
     } catch (error) {
       setProfileError(error instanceof Error ? error.message : 'บันทึกข้อมูลส่วนตัวไม่สำเร็จ');
+    }
+  }
+
+  async function changeOwnPin() {
+    if (!/^\d{4,12}$/.test(currentPin) || !/^\d{4,12}$/.test(newPin)) {
+      setProfileError(t('PIN ต้องเป็นตัวเลข 4-12 หลัก'));
+      return;
+    }
+    if (newPin !== confirmPin) {
+      setProfileError(t('PIN ใหม่และ PIN ยืนยันไม่ตรงกัน'));
+      return;
+    }
+    setChangingPin(true);
+    setProfileError('');
+    setProfileNotice('');
+    try {
+      await requestApi<null>('changeOwnCaretakerPin', { currentPin, newPin });
+      setCurrentPin('');
+      setNewPin('');
+      setConfirmPin('');
+      setProfileNotice(t('เปลี่ยน PIN สำเร็จ'));
+    } catch (error) {
+      setProfileError(error instanceof Error ? error.message : t('เปลี่ยน PIN ไม่สำเร็จ'));
+    } finally {
+      setChangingPin(false);
     }
   }
 
@@ -375,8 +409,8 @@ export default function Navbar() {
       {logoutError && <p role="alert" className="fixed left-4 top-16 z-50 hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 lg:block">{logoutError}</p>}
       {dialog}
       <AdminContactDialog open={showAdminContact} onClose={() => setShowAdminContact(false)} />
-      {editingProfile && <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
-        <form onSubmit={saveProfile} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+      {editingProfile && <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/40 p-4">
+        <form onSubmit={saveProfile} className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
           <h2 className="text-lg font-bold text-gray-800">{t('แก้ไขข้อมูลส่วนตัว')}</h2>
           <label className="mt-4 block text-sm text-gray-600">{t('ชื่อที่แสดง')}
             <input required value={profileName} onChange={(event) => setProfileName(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-gray-800" />
@@ -396,11 +430,28 @@ export default function Navbar() {
             }} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm" />
           </label>
           {profilePhoto && <ImagePreview src={profilePhoto} alt="ตัวอย่างรูปโปรไฟล์" width={64} height={64} className="mt-3 h-16 w-16" />}
-          <p className="mt-2 text-xs text-gray-500">{t('หากต้องการเปลี่ยน PIN กรุณาติดต่อ admin')}</p>
+          <div className="mt-5 border-t border-gray-100 pt-4">
+            <h3 className="font-semibold text-gray-800">{t('เปลี่ยน PIN')}</h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm text-gray-600">{t('PIN ปัจจุบัน')}
+                <input type="password" autoComplete="current-password" inputMode="numeric" maxLength={12} value={currentPin} onChange={(event) => setCurrentPin(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-gray-800" />
+              </label>
+              <label className="block text-sm text-gray-600">{t('PIN ใหม่')}
+                <input type="password" autoComplete="new-password" inputMode="numeric" maxLength={12} value={newPin} onChange={(event) => setNewPin(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-gray-800" />
+              </label>
+              <label className="block text-sm text-gray-600 sm:col-span-2">{t('ยืนยัน PIN ใหม่')}
+                <input type="password" autoComplete="new-password" inputMode="numeric" maxLength={12} value={confirmPin} onChange={(event) => setConfirmPin(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-gray-800" />
+              </label>
+            </div>
+            <button type="button" onClick={() => void changeOwnPin()} disabled={changingPin} className="mt-3 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary hover:bg-primary-light disabled:opacity-60">
+              {changingPin ? t('กำลังเปลี่ยน PIN...') : t('เปลี่ยน PIN')}
+            </button>
+          </div>
+          {profileNotice && <p role="status" className="mt-3 text-sm text-green-700">{profileNotice}</p>}
           {profileError && <p role="alert" className="mt-3 text-sm text-red-600">{profileError}</p>}
           <div className="mt-4 flex justify-end gap-2">
-            <button type="button" onClick={() => setEditingProfile(false)} className="rounded-lg px-3 py-2 text-sm text-gray-600">{t('ยกเลิก')}</button>
-            <button className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">{t('บันทึก')}</button>
+            <button type="button" disabled={changingPin} onClick={() => setEditingProfile(false)} className="rounded-lg px-3 py-2 text-sm text-gray-600 disabled:opacity-60">{t('ยกเลิก')}</button>
+            <button disabled={changingPin} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{t('บันทึก')}</button>
           </div>
         </form>
       </div>}

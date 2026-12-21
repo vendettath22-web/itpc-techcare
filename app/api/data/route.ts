@@ -355,6 +355,12 @@ function isAdmin(caretaker: SessionCaretaker): boolean {
   return caretaker.role === 'admin';
 }
 
+function prioritizeFacultyCaretakers<T extends { name: string }>(caretakers: T[]): T[] {
+  return [...caretakers].sort((a, b) =>
+    Number(b.name.startsWith('อาจารย์ ')) - Number(a.name.startsWith('อาจารย์ ')),
+  );
+}
+
 async function caretakerWithPhotoUrl(
   supabase: SupabaseClient,
   caretaker: SessionCaretaker,
@@ -402,7 +408,7 @@ export async function POST(request: Request) {
       });
       const { data, error } = await supabase.rpc('list_login_caretakers');
       throwIfError(error);
-      return response(data ?? []);
+      return response(prioritizeFacultyCaretakers((data ?? []) as { id: string; name: string }[]));
     }
 
     if (action === 'listAdminContacts') {
@@ -491,7 +497,7 @@ export async function POST(request: Request) {
           .select('id, name, role, created_at, deactivated_at, phone, age, profile_image_path')
           .order('name');
         throwIfError(error);
-        const caretakerList = await Promise.all((data ?? []).map(async (item) => {
+        const caretakerList = await Promise.all(prioritizeFacultyCaretakers(data ?? []).map(async (item) => {
           if (!item.profile_image_path) return { ...item, profile_photo_url: null, profile_photo_error: null };
           const { data: signedUrl, error: signedUrlError } = await supabase.storage
             .from('caretaker-photos')
@@ -539,6 +545,18 @@ export async function POST(request: Request) {
         if (!data) throw new Error('อัปเดตข้อมูลโปรไฟล์ไม่สำเร็จ');
         await recordUsageLog(supabase, caretaker, 'update_profile', 'ข้อมูลโปรไฟล์');
         return response(await caretakerWithPhotoUrl(supabase, data));
+      }
+      case 'changeOwnCaretakerPin': {
+        const { error } = await supabase.rpc('change_own_caretaker_pin', {
+          p_current_pin: requiredString(body, 'currentPin'),
+          p_new_pin: requiredString(body, 'newPin'),
+        });
+        if (error?.message.toLowerCase().includes('change_own_caretaker_pin')) {
+          throw new Error('ระบบเปลี่ยน PIN ยังไม่พร้อม กรุณารัน migration 20261221000000_self_service_caretaker_pin.sql บน Supabase');
+        }
+        throwIfError(error);
+        await recordUsageLog(supabase, caretaker, 'update_profile', 'เปลี่ยน PIN');
+        return response(null);
       }
       case 'createCaretaker': {
         if (!isAdmin(caretaker)) return response('ต้องใช้สิทธิ์ admin', 403);
@@ -1201,7 +1219,10 @@ export async function POST(request: Request) {
         return response('Unknown API action', 400);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Supabase request failed';
+    const rawMessage = error instanceof Error ? error.message : '';
+    const message = /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|network/i.test(rawMessage)
+      ? 'ไม่พบหรือเชื่อมต่อโฮสต์ Supabase ไม่ได้ กรุณาตรวจสอบ Project URL และสถานะโปรเจกต์ Supabase'
+      : rawMessage || 'เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล';
     return response(message, 500);
   }
 }
